@@ -1,4 +1,4 @@
-name: Build Daily Income APK
+name: Build daily-income APK
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build Daily Income (Debug APK)
+    name: Build daily-income (Debug APK)
     runs-on: ubuntu-latest
 
     steps:
@@ -90,10 +90,10 @@ jobs:
           done
           echo "Android SDK 35 licenses accepted & packages verified."
 
-      - name: Setup Gradle 8.9
+      - name: Setup Gradle 8.11.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
       
       - name: Verify Gradle Installation
         run: gradle --version --no-daemon
@@ -189,7 +189,7 @@ jobs:
             cp "$PKG_FILE" "$ASSET_PATH"
             gh release create "build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" "$ASSET_PATH" \
               --target "${GITHUB_SHA}" \
-              --title "Daily Income #${GITHUB_RUN_NUMBER}" \
+              --title "daily-income #${GITHUB_RUN_NUMBER}" \
               --notes "Built automatically by CTA APK BUILD" \
               --latest
           fi

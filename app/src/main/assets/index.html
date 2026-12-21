@@ -783,48 +783,6 @@
         #sidebar .sidebar-lang-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:14px;}
         #sidebar .sidebar-lang-btn.active{background:#fff;color:#4f46e5;border-color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18);}
         #sidebar .sb-version{text-align:center;font-size:12px;color:rgba(255,255,255,.6);padding:14px 0 4px;}
-
-        /* ===== Sidebar: সম্পূর্ণ সাদা থিম (অ্যাপের সাথে মিল রেখে) ===== */
-        #sidebar{background:#FFFFFF !important;color:#111827 !important;box-shadow:8px 0 30px rgba(15,23,42,.18) !important;}
-        #sidebar .sb-head-card{background:#F8FAFC !important;border:1px solid #E5E7EB !important;}
-        #sidebar .sb-brand{border-bottom:1px solid #E5E7EB !important;}
-        #sidebar .sb-brand-name{color:#111827 !important;}
-        #sidebar .sb-brand-sub{color:#6B7280 !important;opacity:1 !important;}
-        #sidebar .sidebar-avatar{border:2px solid #2AABEE !important;background:#EAF6FD !important;color:#1A73E8 !important;}
-        #sidebar #sbNameInput{border:1px solid #D1D5DB !important;background:#fff !important;color:#111827 !important;}
-        #sidebar #sbNameInput::placeholder{color:#9CA3AF !important;}
-        #sidebar #sbSaveBtn{background:#2AABEE !important;color:#fff !important;}
-        #sidebar .sidebar-section-title,#sidebar .sb-label{color:#6B7280 !important;}
-        #sidebar .sb-icon-grid{background:#F8FAFC !important;border:1px solid #E5E7EB !important;}
-        #sidebar .sb-icon-tile{background:#fff !important;color:#111827 !important;border:1px solid #EEF2F7 !important;}
-        #sidebar .sb-icon-tile:active{background:#EAF6FD !important;}
-        #sidebar .sb-icon-tile span{color:#111827 !important;}
-        #sidebar .sb-icon-sub,#sidebar .sb-caret{color:#6B7280 !important;}
-        #sidebar .theme-toggle-wrap{background:#F8FAFC !important;border:1px solid #E5E7EB !important;color:#111827 !important;}
-        #sidebar .sidebar-lang-box{background:#F8FAFC !important;}
-        #sidebar .sidebar-lang-btn{background:#fff !important;border:1px solid #D1D5DB !important;color:#111827 !important;}
-        #sidebar .sidebar-lang-btn.active{background:#2AABEE !important;color:#fff !important;border-color:#2AABEE !important;}
-        #sidebar .sb-version{color:#9CA3AF !important;}
-        body.dark-mode #sidebar{background:#1E293B !important;color:#F1F5F9 !important;}
-        body.dark-mode #sidebar .sb-head-card,body.dark-mode #sidebar .sb-icon-grid,body.dark-mode #sidebar .theme-toggle-wrap,body.dark-mode #sidebar .sidebar-lang-box{background:#0F172A !important;border-color:#334155 !important;}
-        body.dark-mode #sidebar .sb-icon-tile{background:#1E293B !important;border-color:#334155 !important;color:#F1F5F9 !important;}
-        body.dark-mode #sidebar .sb-icon-tile span,body.dark-mode #sidebar .sb-brand-name,body.dark-mode #sidebar .theme-toggle-wrap{color:#F1F5F9 !important;}
-        body.dark-mode #sidebar #sbNameInput,body.dark-mode #sidebar .sidebar-lang-btn{background:#1E293B !important;border-color:#334155 !important;color:#F1F5F9 !important;}
-
-        /* ===== লগ আউট কনফার্মেশন + নোটিফিকেশন মাঝখানে ===== */
-        .lc-overlay{position:fixed;inset:0;z-index:2147482000;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);}
-        .lc-overlay.open{display:flex;}
-        .lc-card{width:min(340px,100%);background:var(--tg-card);color:var(--tg-text);border-radius:24px;padding:24px 20px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.28);animation:lcPop .22s ease;}
-        @keyframes lcPop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
-        .lc-icon{width:60px;height:60px;border-radius:50%;margin:0 auto 12px;background:rgba(245,158,11,.14);color:#d97706;display:flex;align-items:center;justify-content:center;font-size:30px;}
-        .lc-title{font-size:18px;font-weight:800;margin-bottom:6px;}
-        .lc-text{font-size:14px;color:var(--tg-text-sec);line-height:1.5;margin-bottom:18px;}
-        .lc-btns{display:flex;gap:10px;}
-        .lc-btns button{flex:1;padding:12px 10px;border-radius:14px;font-size:15px;font-weight:700;border:0;cursor:pointer;}
-        .lc-no{background:rgba(107,114,128,.15);color:var(--tg-text);}
-        .lc-yes{background:linear-gradient(135deg,#ef4444,#be123c);color:#fff;}
-        #notifModal.modal-side{justify-content:center !important;align-items:center !important;padding:16px !important;}
-        #notifModal.modal-side .modal-body{width:min(420px,94vw) !important;max-width:94vw !important;height:auto !important;max-height:82vh !important;overflow-y:auto;border-radius:24px !important;padding:18px 16px 22px !important;animation:lcPop .24s ease !important;box-shadow:0 20px 50px rgba(0,0,0,.28);}
         .feature-locked{opacity:.5;}
         .feature-locked .sb-lockico{margin-left:auto;font-size:16px;}
         .nav-item.feature-locked{position:relative;}
@@ -1161,6 +1119,10 @@
         <div class="sidebar-section">
             <div class="sidebar-section-title sb-label" id="reportPaymentTitle">রিপোর্ট ও পেমেন্ট</div>
             <div class="sb-icon-grid">
+                <button type="button" class="sb-icon-tile" data-feature="notebook" onclick="openNotebookPage()" id="notebookSidebarBtn">
+                    <div class="sb-icon-badge" style="background:linear-gradient(135deg,#fbbf24,#d97706)"><i class="ph-duotone ph-notebook"></i></div>
+                    <span id="notebookBtnText">নোটবুক</span>
+                </button>
                 <button type="button" class="sb-icon-tile" data-feature="dailyHisab" onclick="openDailyHisabModal()" id="dailyHisabSidebarBtn">
                     <div class="sb-icon-badge" style="background:linear-gradient(135deg,#60a5fa,#1D4ED8)"><i class="ph-duotone ph-calculator"></i></div>
                     <span id="dailyHisabBtnText">দৈনিক হিসাব</span>
@@ -1199,10 +1161,6 @@
                     <div class="sb-icon-badge" style="background:linear-gradient(135deg,#fcd34d,#f59e0b)"><i class="ph-duotone ph-star"></i></div>
                     <span data-bn="অ্যাপ রেট করুন" data-en="Rate App">অ্যাপ রেট করুন</span>
                 </button>
-                <button type="button" class="sb-icon-tile sb-logout" data-feature="logout" onclick="confirmLogout()" id="sidebarLogoutBtn">
-                    <div class="sb-icon-badge" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="ph-duotone ph-sign-out"></i></div>
-                    <span data-bn="লগ আউট" data-en="Log Out">লগ আউট</span>
-                </button>
                 <button type="button" class="sb-icon-tile sb-exit" data-feature="exit" onclick="exitAppNow()">
                     <div class="sb-icon-badge" style="background:linear-gradient(135deg,#fb7185,#be123c)"><i class="ph-duotone ph-sign-out"></i></div>
                     <span data-bn="অ্যাপ থেকে বের হন" data-en="Exit App">অ্যাপ থেকে বের হন</span>
@@ -1230,6 +1188,12 @@
             <button class="hbtn" onclick="openNotifications()" id="notifBtn" title="Notifications">
                 <i class="ph-duotone ph-bell"></i>
                 <span class="dot" id="notifDot" style="display:none"></span>
+            </button>
+            <button class="hbtn" onclick="openCheckin()" style="margin-left:6px" id="headerCheckinBtn">
+                <i class="ph-duotone ph-calendar-check"></i>
+            </button>
+            <button class="hbtn" onclick="handleLogout()" style="margin-left:6px" id="logoutBtn" title="Logout">
+                <i class="ph-duotone ph-sign-out"></i>
             </button>
         </div>
 
@@ -1670,19 +1634,6 @@
                 <button class="x" onclick="closeModal('notifModal')" aria-label="Close"><i class="ph-bold ph-x"></i></button>
             </div>
             <div id="notifList"></div>
-        </div>
-    </div>
-
-
-    <div id="logoutConfirm" class="lc-overlay" role="dialog" aria-modal="true" aria-labelledby="lcTitle">
-        <div class="lc-card">
-            <div class="lc-icon"><i class="ph-duotone ph-sign-out"></i></div>
-            <div class="lc-title" id="lcTitle">লগ আউট করবেন?</div>
-            <div class="lc-text" id="lcText">আপনি কি সত্যিই অ্যাকাউন্ট থেকে লগ আউট করতে চান?</div>
-            <div class="lc-btns">
-                <button type="button" class="lc-no" id="lcNo" onclick="closeLogoutConfirm()">না</button>
-                <button type="button" class="lc-yes" id="lcYes" onclick="doConfirmedLogout()">হ্যাঁ, লগ আউট</button>
-            </div>
         </div>
     </div>
 
@@ -3965,9 +3916,6 @@
                 showToast(t('fillAllFields'), 'warn');
                 return;
             }
-            if (text && window.diSecurity && !window.diSecurity.scanInput(text, 'support_chat')) {
-                return;
-            }
             _locks.supportSend = true;
             const btn = $('supportSendBtn'); if (btn) btn.disabled = true;
             const sid = getSupportSessionId();
@@ -4138,15 +4086,6 @@
             try {
                 const lookupSnap = await db.ref('phoneLookup/' + phoneKey).once('value');
                 if (lookupSnap.exists()) { hideAppLoader(); showToast(t('phoneExists'), 'danger'); return; }
-                const _regDeviceId = (window.diSecurity && typeof window.diSecurity.getDeviceId === 'function') ? window.diSecurity.getDeviceId() : '';
-                if (window.diSecurity && typeof window.diSecurity.checkRegistrationSecurity === 'function') {
-                    const secCheck = await window.diSecurity.checkRegistrationSecurity({ deviceId: _regDeviceId, name, phone: phoneStored, email });
-                    if (!secCheck.allowed) {
-                        hideAppLoader();
-                        showToast(secCheck.message || (appLanguage === 'en' ? 'Multiple accounts on one device are not allowed.' : 'একটি ফোনে একাধিক অ্যাকাউন্ট খোলা যাবে না। অ্যাডমিন সাপোর্টে যোগাযোগ করুন।'), 'danger');
-                        return;
-                    }
-                }
                 const userCredential = await auth.createUserWithEmailAndPassword(email, pass1), uid = userCredential.user.uid, appId = generateAppId();
                 let validReferrerUid = null;
                 if (refByCode) {
@@ -4167,16 +4106,11 @@
                     lastAppResetToken: baseNodeToken || baseSettingsToken || '',
                     lastAppResetRawToken: baseRawToken,
                     lastAppResetTs: 0,
-                    deviceId: _regDeviceId || '',
-                    lastDeviceId: _regDeviceId || '',
                     createdAt: now
                 };
                 const updates = {};
                 updates['users/' + uid] = newUser; updates['phoneLookup/' + phoneKey] = { email, uid }; updates['refCodeLookup/' + appId] = { uid }; updates['leaderboard/' + uid] = { uid, name, photoUrl: '', totalEarned: 0, referralCount: 0, referralEarned: 0, banned: false };
                 if (validReferrerUid && validReferrerUid !== uid) updates['referrals/' + validReferrerUid + '/' + uid] = { uid, name, photoUrl: '', createdAt: now };
-                if (_regDeviceId) {
-                    updates['deviceRegistry/' + _regDeviceId] = { uid, phone: phoneStored, email, name, allowMultiple: false, banned: false, createdAt: now, lastSeenAt: now };
-                }
                 await db.ref().update(updates);
                 appLanguage = language; localStorage.setItem('appLanguage', language);
                 if (validReferrerUid && validReferrerUid !== uid) {
@@ -4332,21 +4266,12 @@
                         if (!found) {
                             hideAppLoader();
                             recordFailedLoginAttempt(loginId);
-                    if (window.diSecurity) window.diSecurity.recordFailedLogin(loginId);
                             return;
                         }
                     }
                 }
                 await auth.signInWithEmailAndPassword(emailToLogin, pass);
                 clearLoginSecurityState(loginId);
-                try {
-                    const _lUid = auth.currentUser && auth.currentUser.uid;
-                    if (_lUid && window.diSecurity) {
-                        const _dId = window.diSecurity.getDeviceId();
-                        if (_dId) db.ref('users/' + _lUid).update({ lastDeviceId: _dId, lastLoginAt: Date.now() }).catch(() => {});
-                    }
-                    if (window.diNotifications) window.diNotifications.ensurePermission();
-                } catch (_eL) {}
                 showToast(t('loginSuccess'), 'success');
             } catch (e) {
                 hideAppLoader();
@@ -4365,7 +4290,6 @@
                     showToast(t('loginLockedMsg'), 'danger');
                 } else {
                     recordFailedLoginAttempt(loginId);
-                    if (window.diSecurity) window.diSecurity.recordFailedLogin(loginId);
                 }
             } finally {
                 _locks.login = false;
@@ -5043,11 +4967,6 @@
 
         function mergeUserMessages() {
             const globalFiltered = (notifications || []).filter(n => n && !(n.forNewUsers || n.newUsersOnly || n.isNewUser || n.newUser24h || n.target === 'new' || n.target === 'new_users'));
-            try {
-                if (window.diNotifications && typeof window.diNotifications.processIncomingList === 'function') {
-                    window.diNotifications.processIncomingList(globalFiltered, 'global');
-                }
-            } catch (_eN) {}
             const sysNotifs = [];
             const latestRepay = (userLoanRepayments && userLoanRepayments.length > 0) ? userLoanRepayments[0] : null;
             const normUserRepay = typeof userLoanRepayStatus === 'string' ? { status: userLoanRepayStatus } : userLoanRepayStatus;
@@ -10106,498 +10025,6 @@
     try { var o = window.updateAppLanguage; if (typeof o==='function' && !o._wrapped) { var w=function(){ var r=o.apply(this,arguments); try{applySidebarLang();}catch(e){} return r; }; w._wrapped=true; window.updateAppLanguage=w; } } catch(e){}
     applySidebarLang(); tagFeatures();
   });
-})();
-</script>
-
-<script id="securityAiAndNotifyShield">
-(function(window) {
-  'use strict';
-
-  var DEVICE_FP_KEY = 'di_device_fp_v1';
-  var SEEN_NOTIFS_KEY = 'di_seen_sys_notifs_v1';
-  var _errTimestamps = [];
-  var _actionTimestamps = [];
-  var _loginFails = [];
-  var _lastErrSig = {};
-  var _userNotifRef = null;
-  var _userNotifUid = null;
-  var _broadcastRef = null;
-
-  function isEn() {
-    try { return typeof appLanguage !== 'undefined' && appLanguage === 'en'; } catch (e) { return false; }
-  }
-
-  function safeToast(msg, kind) {
-    try { if (typeof showToast === 'function') showToast(msg, kind || 'warn'); } catch (e) {}
-  }
-
-  // ========== 1. Persistent Hardware / Multi-Signal Device ID (1 Device = 1 Account) ==========
-  function hashStr(str) {
-    var h = 5381;
-    var s = String(str || '');
-    for (var i = 0; i < s.length; i++) {
-      h = ((h << 5) + h) + s.charCodeAt(i);
-      h = h & 0xffffffff;
-    }
-    return Math.abs(h).toString(36);
-  }
-
-  function sanitizeFirebaseKey(raw) {
-    return String(raw || '').replace(/[.#$\[\]/\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 64);
-  }
-
-  function getDeviceId() {
-    try {
-      if (window.AndroidDevice && typeof window.AndroidDevice.getDeviceId === 'function') {
-        var nativeId = sanitizeFirebaseKey(window.AndroidDevice.getDeviceId());
-        if (nativeId && nativeId.length >= 6) {
-          try { localStorage.setItem(DEVICE_FP_KEY, 'and_' + nativeId); } catch (e0) {}
-          return 'and_' + nativeId;
-        }
-      }
-      if (window.Android && typeof window.Android.getDeviceId === 'function') {
-        var legacyId = sanitizeFirebaseKey(window.Android.getDeviceId());
-        if (legacyId && legacyId.length >= 6) {
-          try { localStorage.setItem(DEVICE_FP_KEY, 'and_' + legacyId); } catch (e1) {}
-          return 'and_' + legacyId;
-        }
-      }
-    } catch (eN) {}
-
-    try {
-      var saved = localStorage.getItem(DEVICE_FP_KEY);
-      if (saved && saved.length >= 8) return sanitizeFirebaseKey(saved);
-    } catch (eR) {}
-
-    var sigParts = [
-      navigator.userAgent || '',
-      navigator.platform || '',
-      navigator.language || '',
-      screen ? (screen.width + 'x' + screen.height + 'x' + screen.colorDepth) : '',
-      navigator.hardwareConcurrency || '',
-      (Intl && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''),
-      new Date().getTimezoneOffset()
-    ];
-    try {
-      var cv = document.createElement('canvas');
-      cv.width = 160; cv.height = 40;
-      var ctx = cv.getContext('2d');
-      if (ctx) {
-        ctx.textBaseline = 'top';
-        ctx.font = '14px Arial';
-        ctx.fillText('DI_FP_v1_' + (navigator.language || ''), 2, 2);
-        sigParts.push(cv.toDataURL().slice(-40));
-      }
-    } catch (eC) {}
-    var rnd = Math.random().toString(36).slice(2, 8);
-    var fp = 'dev_' + hashStr(sigParts.join('|')) + '_' + rnd;
-    try { localStorage.setItem(DEVICE_FP_KEY, fp); } catch (eS) {}
-    return sanitizeFirebaseKey(fp);
-  }
-
-  function getPolicy() {
-    var s = (typeof appSettings !== 'undefined' && appSettings && appSettings.securityAI) || {};
-    return {
-      enabled: s.enabled !== false,
-      multiAccountBan: s.multiAccountBan !== false,
-      attackAutoLock: s.attackAutoLock !== false,
-      errorAutoLock: s.errorAutoLock === true,
-      autoGlobalLockdown: s.autoGlobalLockdown === true
-    };
-  }
-
-  async function reportSecurityAlert(type, severity, details, meta) {
-    try {
-      if (typeof db === 'undefined' || !db) return;
-      var now = Date.now();
-      var uid = '';
-      var uname = '';
-      try {
-        if (typeof currentUser !== 'undefined' && currentUser) {
-          uid = currentUser.uid || '';
-          uname = currentUser.name || currentUser.phone || '';
-        }
-      } catch (eU) {}
-      var devId = getDeviceId();
-      await db.ref('securityAlerts').push({
-        type: String(type || 'anomaly'),
-        severity: String(severity || 'warn'),
-        details: String(details || '').slice(0, 500),
-        userId: uid,
-        userName: uname,
-        deviceId: devId,
-        userAgent: String(navigator.userAgent || '').slice(0, 180),
-        meta: meta || null,
-        resolved: false,
-        createdAt: now
-      });
-    } catch (e) {}
-  }
-
-  async function autoLockCurrentUser(reason, severity, type) {
-    var pol = getPolicy();
-    if (!pol.enabled) return;
-    await reportSecurityAlert(type || 'auto_lock', severity || 'critical', reason);
-    try {
-      if (typeof db === 'undefined' || !db) return;
-      var uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser.uid : '';
-      if (uid) {
-        await db.ref('users/' + uid + '/controls').update({
-          locked: true,
-          lockMessage: reason,
-          autoLockedByAI: true,
-          autoLockedAt: Date.now()
-        });
-        if (typeof currentUser !== 'undefined' && currentUser) {
-          currentUser.controls = currentUser.controls || {};
-          currentUser.controls.locked = true;
-          currentUser.controls.lockMessage = reason;
-        }
-        if (typeof window.applyUserControls === 'function') window.applyUserControls();
-      }
-      if (pol.autoGlobalLockdown && severity === 'critical') {
-        await db.ref('settings/controls').update({
-          locked: true,
-          lockMessage: isEn() ? 'Emergency security lock active. Admin will restore shortly.' : 'নিরাপত্তা ঝুঁকি শনাক্ত হওয়ায় অ্যাপ সাময়িকভাবে লক করা হয়েছে। অ্যাডমিন শীঘ্রই খুলে দেবেন।',
-          autoLockedByAI: true,
-          autoLockedAt: Date.now()
-        });
-      }
-    } catch (e) {}
-  }
-
-  // ========== 2. Phishing / XSS / Script Injection Scanner ==========
-  var THREAT_PATTERNS = [
-    /<\s*script\b/i,
-    /javascript\s*:/i,
-    /on(error|load|click|mouseover|focus)\s*=/i,
-    /\beval\s*\(/i,
-    /document\s*\.\s*cookie/i,
-    /window\s*\.\s*location\s*=/i,
-    /<\s*iframe\b/i,
-    /(free\s*money\s*login|verify\s*your\s*password\s*here|otp\s*steal|phishing|union\s+select|drop\s+table)/i
-  ];
-
-  function scanInput(text, source) {
-    var pol = getPolicy();
-    if (!pol.enabled) return true;
-    var val = String(text || '');
-    for (var i = 0; i < THREAT_PATTERNS.length; i++) {
-      if (THREAT_PATTERNS[i].test(val)) {
-        var msg = isEn()
-          ? 'Security AI blocked a suspicious/phishing payload (' + (source || 'input') + '). Account locked pending Admin review.'
-          : 'নিরাপত্তা এআই সন্দেহজনক/ফিশিং বা ক্ষতিকর কোড শনাক্ত করেছে। অ্যাডমিন যাচাই না করা পর্যন্ত অ্যাকাউন্ট লক থাকবে।';
-        safeToast(msg, 'danger');
-        if (pol.attackAutoLock) {
-          autoLockCurrentUser(msg, 'critical', 'phishing_or_xss');
-        } else {
-          reportSecurityAlert('phishing_or_xss', 'critical', 'Blocked suspicious input in ' + (source || 'input'), { sample: val.slice(0, 120) });
-        }
-        return false;
-      }
-    }
-    return true;
-  }
-
-  // ========== 3. Multi-Account Check on Registration ==========
-  async function checkRegistrationSecurity(info) {
-    var pol = getPolicy();
-    if (!pol.enabled) return { allowed: true };
-    if (!scanInput((info && info.name) || '', 'register_name')) {
-      return { allowed: false, message: isEn() ? 'Invalid characters detected in name.' : 'নামে অবৈধ/ক্ষতিকর কোড পাওয়া গেছে।' };
-    }
-    if (!scanInput((info && info.email) || '', 'register_email')) {
-      return { allowed: false, message: isEn() ? 'Invalid email input.' : 'ইমেইলে অবৈধ কোড পাওয়া গেছে।' };
-    }
-    if (!pol.multiAccountBan || typeof db === 'undefined' || !db) return { allowed: true };
-    var devId = (info && info.deviceId) || getDeviceId();
-    try {
-      var snap = await db.ref('deviceRegistry/' + devId).once('value');
-      if (snap.exists()) {
-        var rec = snap.val() || {};
-        if (rec.allowMultiple === true) return { allowed: true };
-        if (rec.uid) {
-          await db.ref('deviceRegistry/' + devId).update({
-            blockedAttemptAt: Date.now(),
-            blockedAttempts: (Number(rec.blockedAttempts) || 0) + 1
-          }).catch(function() {});
-          await reportSecurityAlert(
-            'multi_account_blocked',
-            'high',
-            'Blocked second account attempt on same device (' + devId + '). Existing UID: ' + rec.uid,
-            { deviceId: devId, existingUid: rec.uid, attemptedPhone: info && info.phone || '', attemptedEmail: info && info.email || '' }
-          );
-          if (pol.multiAccountBan && rec.uid) {
-            await db.ref('users/' + rec.uid + '/controls').update({
-              locked: true,
-              lockMessage: isEn()
-                ? 'Locked due to multiple account attempt on this device. Contact Admin to unlock.'
-                : 'একই ফোনে একাধিক অ্যাকাউন্ট খোলার চেষ্টার কারণে অ্যাকাউন্টটি লক করা হয়েছে। অ্যাডমিন প্যানেল থেকে ছুটিয়ে নিতে পারবেন।',
-              autoLockedByAI: true,
-              autoLockedAt: Date.now()
-            }).catch(function() {});
-          }
-          return {
-            allowed: false,
-            message: isEn()
-              ? 'One account per device allowed. Admin can review and unlock.'
-              : 'একটি ফোনে একাধিক অ্যাকাউন্ট খোলা যাবে না! অ্যাডমিনকে জানানো হয়েছে, অ্যাডমিন চাইলে ছুটিয়ে দিতে পারবেন।'
-          };
-        }
-      }
-    } catch (e) {}
-    return { allowed: true };
-  }
-
-  // ========== 4. Flood / Brute-Force Attack Monitor ==========
-  function recordFailedLogin(loginId) {
-    var now = Date.now();
-    _loginFails = _loginFails.filter(function(t) { return now - t < 120000; });
-    _loginFails.push(now);
-    if (_loginFails.length === 5 || _loginFails.length === 10) {
-      reportSecurityAlert('brute_force_login', 'high', 'Repeated failed login attempts detected (' + _loginFails.length + ' in 2m) for ' + String(loginId || '').slice(0, 60));
-    }
-  }
-
-  function trackAction(kind) {
-    var pol = getPolicy();
-    if (!pol.enabled) return true;
-    var now = Date.now();
-    _actionTimestamps = _actionTimestamps.filter(function(t) { return now - t < 8000; });
-    _actionTimestamps.push(now);
-    if (_actionTimestamps.length > 28) {
-      _actionTimestamps = [];
-      if (pol.attackAutoLock) {
-        autoLockCurrentUser(
-          isEn() ? 'Suspicious rapid activity burst blocked by Security AI.' : 'অস্বাভাবিক দ্রুত রিকোয়েস্ট/অ্যাটাক শনাক্ত হওয়ায় অ্যাকাউন্ট লক করা হয়েছে।',
-          'critical',
-          'attack_burst_' + String(kind || 'action')
-        );
-      } else {
-        reportSecurityAlert('attack_burst', 'high', 'Rapid burst detected on ' + String(kind || 'action'));
-      }
-      return false;
-    }
-    return true;
-  }
-
-  // ========== 5. Global Runtime Error Monitor (Rate-Limited) ==========
-  function handleRuntimeError(msg, src, line) {
-    try {
-      var m = String(msg || '');
-      if (!m || /ResizeObserver|Script error\.?$/i.test(m)) return;
-      var now = Date.now();
-      var sig = m.slice(0, 100) + '|' + String(line || '');
-      if (_lastErrSig[sig] && now - _lastErrSig[sig] < 30000) return;
-      _lastErrSig[sig] = now;
-      _errTimestamps = _errTimestamps.filter(function(t) { return now - t < 60000; });
-      if (_errTimestamps.length >= 5) return;
-      _errTimestamps.push(now);
-      reportSecurityAlert('runtime_error', 'warn', m.slice(0, 300) + (src ? ' @ ' + String(src).slice(0, 80) + ':' + (line || 0) : ''));
-      var pol = getPolicy();
-      if (pol.errorAutoLock && _errTimestamps.length >= 5) {
-        autoLockCurrentUser(
-          isEn() ? 'Repeated errors detected. Account safely paused for Admin review.' : 'বারবার এরর দেখা দেওয়ায় নিরাপত্তার স্বার্থে অ্যাকাউন্টটি লক করা হয়েছে।',
-          'high',
-          'error_auto_lock'
-        );
-      }
-    } catch (e) {}
-  }
-
-  window.addEventListener('error', function(ev) {
-    handleRuntimeError(ev && ev.message, ev && ev.filename, ev && ev.lineno);
-  });
-  window.addEventListener('unhandledrejection', function(ev) {
-    var reason = ev && ev.reason;
-    handleRuntimeError(reason && (reason.message || String(reason)), 'Promise', 0);
-  });
-
-  // ========== 6. Safe Media Upload Validator (Images, Screenshots, Videos) ==========
-  var BLOCKED_EXT = /\.(html?|svg|js|mjs|php|exe|apk|bat|sh|cmd|scr|vbs)$/i;
-  window.safeValidateMediaFile = function(file, opts) {
-    if (!file) return false;
-    var name = String(file.name || '').toLowerCase();
-    var type = String(file.type || '').toLowerCase();
-    var allowVideo = !opts || opts.allowVideo !== false;
-    var maxMb = (opts && opts.maxMb) ? Number(opts.maxMb) : 15;
-    if (BLOCKED_EXT.test(name)) {
-      safeToast(isEn() ? 'Unsupported or unsafe file type blocked.' : 'নিরাপত্তার কারণে এই ধরনের ফাইল আপলোড বন্ধ রাখা হয়েছে।', 'danger');
-      reportSecurityAlert('unsafe_upload_blocked', 'high', 'Blocked unsafe file upload: ' + name + ' (' + type + ')');
-      return false;
-    }
-    var isImg = type.indexOf('image/') === 0 || /\.(png|jpe?g|webp|gif|bmp)$/i.test(name);
-    var isVid = type.indexOf('video/') === 0 || /\.(mp4|webm|mov|3gp|mkv)$/i.test(name);
-    if (!isImg && !(allowVideo && isVid)) {
-      safeToast(isEn() ? 'Please choose a valid image or video file.' : 'সঠিক ছবি বা ভিডিও ফাইল নির্বাচন করুন।', 'warn');
-      return false;
-    }
-    var limitBytes = (isVid ? Math.max(5, maxMb) : 12) * 1024 * 1024;
-    if (file.size > limitBytes) {
-      safeToast(isEn() ? ('File too large. Max ' + (isVid ? maxMb : 12) + ' MB.') : ('ফাইলটি অনেক বড়! সর্বোচ্চ ' + (isVid ? maxMb : 12) + ' MB আপলোড করা যাবে।'), 'warn');
-      return false;
-    }
-    return true;
-  };
-
-  // ========== 7. Real Phone Notification Bar Bridge (Admin -> User Phone) ==========
-  function loadSeenNotifs() {
-    try { return JSON.parse(localStorage.getItem(SEEN_NOTIFS_KEY) || '{}') || {}; } catch (e) { return {}; }
-  }
-  function saveSeenNotifs(map) {
-    try {
-      var keys = Object.keys(map);
-      if (keys.length > 250) {
-        keys.slice(0, keys.length - 200).forEach(function(k) { delete map[k]; });
-      }
-      localStorage.setItem(SEEN_NOTIFS_KEY, JSON.stringify(map));
-    } catch (e) {}
-  }
-
-  function ensurePermission() {
-    try {
-      if (window.AndroidNotifications && typeof window.AndroidNotifications.requestPermission === 'function') {
-        window.AndroidNotifications.requestPermission();
-      }
-    } catch (e1) {}
-    try {
-      if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission().catch(function() {});
-      }
-    } catch (e2) {}
-  }
-
-  function showPhoneNotification(title, body, id) {
-    var safeTitle = String(title || 'Daily Income').trim() || 'Daily Income';
-    var safeBody = String(body || '').trim();
-    var notifId = String(id || ('n_' + Date.now()));
-    var deliveredNative = false;
-    try {
-      if (window.AndroidNotifications && typeof window.AndroidNotifications.show === 'function') {
-        window.AndroidNotifications.show(safeTitle, safeBody, notifId);
-        deliveredNative = true;
-      } else if (window.Android && typeof window.Android.showNotification === 'function') {
-        window.Android.showNotification(safeTitle, safeBody);
-        deliveredNative = true;
-      }
-    } catch (eN) {}
-
-    if (!deliveredNative) {
-      try {
-        if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification(safeTitle, { body: safeBody, tag: notifId });
-        }
-      } catch (eW) {}
-    }
-    safeToast(safeTitle + (safeBody ? ': ' + safeBody.slice(0, 70) : ''), 'info');
-  }
-
-  function processIncomingList(list, prefix) {
-    if (!Array.isArray(list) || !list.length) return;
-    var seen = loadSeenNotifs();
-    var initialized = !!seen.__init;
-    var now = Date.now();
-    var changed = false;
-    list.forEach(function(item) {
-      if (!item) return;
-      var id = String(prefix || 'g') + '_' + String(item.id || item.timestamp || item.createdAt || '');
-      if (seen[id]) return;
-      seen[id] = now;
-      changed = true;
-      var ts = Number(item.timestamp || item.createdAt || now);
-      // On first boot only notify for recent messages (< 24h) so old history doesn't spam
-      if (initialized || (now - ts < 24 * 60 * 60 * 1000)) {
-        showPhoneNotification(item.title || 'Daily Income', item.body || item.message || '', id);
-      }
-    });
-    if (!initialized) {
-      seen.__init = 1;
-      changed = true;
-    }
-    if (changed) saveSeenNotifs(seen);
-  }
-
-  function attachUserAndBroadcastNotifs() {
-    try {
-      if (typeof db === 'undefined' || !db) return;
-      if (!_broadcastRef) {
-        _broadcastRef = db.ref('broadcasts').limitToLast(10);
-        _broadcastRef.on('value', function(snap) {
-          var arr = [];
-          snap.forEach(function(c) { var v = c.val(); if (v) arr.push(Object.assign({ id: c.key }, v)); });
-          processIncomingList(arr, 'bc');
-        }, function() {});
-      }
-      var uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) ? currentUser.uid : '';
-      if (uid && uid !== _userNotifUid) {
-        if (_userNotifRef) { try { _userNotifRef.off(); } catch (e0) {} }
-        _userNotifUid = uid;
-        _userNotifRef = db.ref('users/' + uid + '/notifications').limitToLast(15);
-        _userNotifRef.on('value', function(snap) {
-          var arr = [];
-          snap.forEach(function(c) { var v = c.val(); if (v) arr.push(Object.assign({ id: c.key }, v)); });
-          processIncomingList(arr, 'u');
-        }, function() {});
-        // Record active device ID once logged in
-        var devId = getDeviceId();
-        if (devId) {
-          db.ref('users/' + uid).update({ lastDeviceId: devId, lastSeenAt: Date.now() }).catch(function() {});
-        }
-      }
-    } catch (e) {}
-  }
-
-  window.diSecurity = {
-    getDeviceId: getDeviceId,
-    scanInput: scanInput,
-    checkRegistrationSecurity: checkRegistrationSecurity,
-    recordFailedLogin: recordFailedLogin,
-    trackAction: trackAction,
-    reportSecurityAlert: reportSecurityAlert,
-    autoLockCurrentUser: autoLockCurrentUser
-  };
-
-  window.diNotifications = {
-    ensurePermission: ensurePermission,
-    showPhoneNotification: showPhoneNotification,
-    processIncomingList: processIncomingList
-  };
-
-  // Start watching & requesting notification permission smoothly
-  document.addEventListener('DOMContentLoaded', function() {
-    setTimeout(ensurePermission, 1500);
-    setTimeout(attachUserAndBroadcastNotifs, 2000);
-  });
-  setInterval(attachUserAndBroadcastNotifs, 4000);
-})(window);
-</script>
-
-
-<script id="logoutConfirmJs">
-(function(){
-  function en(){try{return typeof appLanguage!=='undefined'&&appLanguage==='en';}catch(e){return false;}}
-  window.confirmLogout=function(){
-    var o=document.getElementById('logoutConfirm');if(!o)return;
-    document.getElementById('lcTitle').textContent=en()?'Log out?':'লগ আউট করবেন?';
-    document.getElementById('lcText').textContent=en()?'Do you really want to log out of your account?':'আপনি কি সত্যিই অ্যাকাউন্ট থেকে লগ আউট করতে চান?';
-    document.getElementById('lcNo').textContent=en()?'No':'না';
-    document.getElementById('lcYes').textContent=en()?'Yes, log out':'হ্যাঁ, লগ আউট';
-    o.classList.add('open');
-  };
-  window.closeLogoutConfirm=function(){var o=document.getElementById('logoutConfirm');if(o)o.classList.remove('open');};
-  window.doConfirmedLogout=function(){window.closeLogoutConfirm();try{if(typeof closeSidebar==='function')closeSidebar(true);}catch(e){}handleLogout();};
-  // ডিভাইসের তথ্য (মডেল/ব্র্যান্ড/অ্যান্ড্রয়েড) অ্যাডমিন প্যানেলের জন্য সিঙ্ক
-  var synced='';
-  setInterval(function(){
-    try{
-      if(typeof currentUser==='undefined'||!currentUser||!currentUser.uid||typeof db==='undefined'||!db)return;
-      if(synced===currentUser.uid)return;
-      var d=window.AndroidDevice;if(!d||typeof d.getDeviceInfo!=='function')return;
-      var info=JSON.parse(d.getDeviceInfo()||'{}');
-      info.lastSeen=Date.now();
-      db.ref('users/'+currentUser.uid+'/deviceInfo').update(info).then(function(){synced=currentUser.uid;}).catch(function(){});
-    }catch(e){}
-  },5000);
 })();
 </script>
 </body>
