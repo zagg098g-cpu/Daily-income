@@ -1,0 +1,89 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      ".read": "auth != null && (auth.uid === 'admin' || root.child('admins').child(auth.uid).val() === true)",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "settings": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "adminSettings": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "firstIncomeAds": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "users": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        "balance": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && (root.child('admins').child(auth.uid).val() === true || !data.exists() || (newData.val() - data.val()) <= 100)"
+        },
+        "totalEarned": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && (root.child('admins').child(auth.uid).val() === true || !data.exists() || newData.val() >= data.val())"
+        },
+        "suspended": {
+          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+        },
+        "controls": {
+          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+        },
+        "giftCodeClaims": {
+          "$codeKey": {
+            ".validate": "!data.exists() || newData.child('claimedAt').val() >= data.child('claimedAt').val()"
+          }
+        }
+      }
+    },
+    "giftCodes": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$codeId": {
+        ".read": "auth != null && (!data.child('targetUserId').exists() || data.child('targetUserId').val() === '' || data.child('targetUserId').val() === auth.uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+      }
+    },
+    "deviceRegistry": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$deviceId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() || root.child('admins').child(auth.uid).val() === true)"
+      }
+    },
+    "securityAlerts": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$alertId": {
+        ".write": "auth != null"
+      }
+    },
+    "notifications": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+    },
+    "userMessages": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)"
+      }
+    },
+    "loanRequests": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)"
+      }
+    },
+    "withdrawRequests": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$reqId": {
+        ".read": "auth != null && (data.child('uid').val() === auth.uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && (!data.exists() || root.child('admins').child(auth.uid).val() === true)"
+      }
+    }
+  }
+}

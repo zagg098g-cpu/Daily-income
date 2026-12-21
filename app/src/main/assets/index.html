@@ -1119,11 +1119,8 @@
         <div class="sidebar-section">
             <div class="sidebar-section-title sb-label" id="reportPaymentTitle">রিপোর্ট ও পেমেন্ট</div>
             <div class="sb-icon-grid">
-                <button type="button" class="sb-icon-tile" data-feature="notebook" onclick="openNotebookPage()" id="notebookSidebarBtn">
-                    <div class="sb-icon-badge" style="background:linear-gradient(135deg,#fbbf24,#d97706)"><i class="ph-duotone ph-notebook"></i></div>
-                    <span id="notebookBtnText">নোটবুক</span>
-                </button>
-                <button type="button" class="sb-icon-tile" data-feature="dailyHisab" onclick="openDailyHisabModal()" id="dailyHisabSidebarBtn">
+                <!-- Notebook standalone sidebar button removed per user request -->
+<button type="button" class="sb-icon-tile" data-feature="dailyHisab" onclick="openDailyHisabModal()" id="dailyHisabSidebarBtn">
                     <div class="sb-icon-badge" style="background:linear-gradient(135deg,#60a5fa,#1D4ED8)"><i class="ph-duotone ph-calculator"></i></div>
                     <span id="dailyHisabBtnText">দৈনিক হিসাব</span>
                 </button>
@@ -1189,13 +1186,7 @@
                 <i class="ph-duotone ph-bell"></i>
                 <span class="dot" id="notifDot" style="display:none"></span>
             </button>
-            <button class="hbtn" onclick="openCheckin()" style="margin-left:6px" id="headerCheckinBtn">
-                <i class="ph-duotone ph-calendar-check"></i>
-            </button>
-            <button class="hbtn" onclick="handleLogout()" style="margin-left:6px" id="logoutBtn" title="Logout">
-                <i class="ph-duotone ph-sign-out"></i>
-            </button>
-        </div>
+            </div>
 
         <div class="tab-panel active" id="tab-home">
             <div id="bannerNotif"></div>
@@ -1627,7 +1618,7 @@
         </div>
     </div>
 
-    <div class="modal modal-side" id="notifModal">
+    <div class="modal modal-center-di" id="notifModal">
         <div class="modal-body">
             <div class="modal-head">
                 <div class="t"><i class="ph-duotone ph-bell"></i> <span id="notifModalTitle">নোটিফিকেশন</span></div>
@@ -6843,20 +6834,27 @@
             const viewLabel = appLanguage === 'en' ? 'Watch' : 'দেখুন';
             const waitLabel = appLanguage === 'en' ? 'Wait' : 'অপেক্ষা';
             const progressTxt = appLanguage === 'en' ? 'Completed today: ' : 'আজ সম্পন্ন: ';
-            grid.innerHTML = effectiveAds.map((ad, idx) => {
-                const done = !!fiTodayDone[ad.id];
-                const activeW = _activeExternalWatchers.get('fi_ad_' + ad.id);
-                let btnHtml = '';
-                if (done) {
-                    btnHtml = '<button class="btn-small" style="background:var(--grad-earn);color:#fff;" disabled><i class="ph-duotone ph-check-circle"></i> ' + doneLabel + '</button>';
-                } else if (activeW && !activeW.settled) {
-                    btnHtml = '<button class="btn-small btn-view" id="fiBtn_' + escapeHtml(ad.id) + '" disabled><i class="ph-duotone ph-timer"></i> ' + waitLabel + ' (' + activeW.remainingSec + 's)</button>';
-                } else {
-                    btnHtml = '<button class="btn-small btn-view" id="fiBtn_' + escapeHtml(ad.id) + '" onclick="watchFirstIncomeAd(\'' + escapeHtml(ad.id) + '\')"><i class="ph-duotone ph-play"></i> ' + viewLabel + '</button>';
-                }
-                return '<div class="ad-m-item"><div class="ad-m-info"><div class="t">' + escapeHtml(ad.name || ('Ad ' + (idx + 1))) + '</div><div class="am">৳' + formatMoney(ad.reward || 0) + '</div></div><div class="ad-m-btns">' +
-                    btnHtml + '</div></div>';
-            }).join('') + '<div style="text-align:center;font-size:12px;color:var(--tg-text-sec);margin-top:8px;">' + progressTxt + doneCount + '/' + effectiveAds.length + '</div>';
+            const maxFiAds = Math.min(30, effectiveAds.length);
+            const cappedAds = effectiveAds.slice(0, maxFiAds);
+            const remainingAds = cappedAds.filter(ad => !fiTodayDone[ad.id]);
+            const doneTotal = cappedAds.length - remainingAds.length;
+            if (!remainingAds.length) {
+                grid.innerHTML = '<div class="empty"><i class="ph-duotone ph-check-circle" style="color:#10b981;"></i><div class="et">' +
+                    (appLanguage === 'en' ? 'All 30 ads completed today! Resets automatically after 24 hours.' : 'আজকের সব বিজ্ঞাপন দেখা সম্পন্ন হয়েছে! ২৪ ঘণ্টা পর আবার রিসেট হবে।') +
+                    '</div></div><div style="text-align:center;font-size:12px;color:var(--tg-text-sec);margin-top:8px;">' + progressTxt + doneTotal + '/' + cappedAds.length + '</div>';
+            } else {
+                grid.innerHTML = remainingAds.map((ad, idx) => {
+                    const activeW = _activeExternalWatchers.get('fi_ad_' + ad.id);
+                    let btnHtml = '';
+                    if (activeW && !activeW.settled) {
+                        btnHtml = '<button class="btn-small btn-view" id="fiBtn_' + escapeHtml(ad.id) + '" disabled><i class="ph-duotone ph-timer"></i> ' + waitLabel + ' (' + activeW.remainingSec + 's)</button>';
+                    } else {
+                        btnHtml = '<button class="btn-small btn-view" id="fiBtn_' + escapeHtml(ad.id) + '" onclick="watchFirstIncomeAd(\'' + escapeHtml(ad.id) + '\')"><i class="ph-duotone ph-play"></i> ' + viewLabel + '</button>';
+                    }
+                    return '<div class="ad-m-item"><div class="ad-m-info"><div class="t">' + escapeHtml(ad.name || ('Ad ' + (idx + 1))) + '</div><div class="am">৳' + formatMoney(ad.reward || 0) + '</div></div><div class="ad-m-btns">' +
+                        btnHtml + '</div></div>';
+                }).join('') + '<div style="text-align:center;font-size:12px;color:var(--tg-text-sec);margin-top:8px;">' + progressTxt + doneTotal + '/' + cappedAds.length + ' • ' + (appLanguage === 'en' ? 'Watched ads hide automatically for 24h' : 'দেখা বিজ্ঞাপন অটোমেটিক সরে যায় (২৪ ঘণ্টা পর রিসেট)') + '</div>';
+            }
         }
 
         function watchFirstIncomeAd(adId) {
@@ -7130,6 +7128,11 @@
                 const isActive = matchedItem.active !== false && matchedItem.isActive !== false && matchedItem.enabled !== false &&
                     statusStr !== 'inactive' && statusStr !== 'disabled' && statusStr !== 'paused' && statusStr !== 'deleted';
                 if (!isActive) { showToast(t('giftCodeInactive'), 'warn'); return; }
+                const assignedUid = String(matchedItem.targetUserId || matchedItem.assignedUid || '').trim();
+                if (assignedUid && assignedUid !== String(currentUser.uid).trim()) {
+                    showToast(appLanguage === 'en' ? 'This gift code is assigned exclusively to another account.' : 'এই গিফট কোডটি আপনার অ্যাকাউন্টের জন্য নির্ধারিত নয়।', 'danger');
+                    return;
+                }
 
                 const rewardAmount = parseFloat(matchedItem.amount ?? matchedItem.reward ?? matchedItem.bonus ?? matchedItem.balance ?? matchedItem.money ?? matchedItem.value ?? 0);
                 if (!isFinite(rewardAmount) || rewardAmount <= 0) { showToast(t('giftCodeInvalid'), 'danger'); return; }
@@ -10027,5 +10030,206 @@
   });
 })();
 </script>
+
+<style id="diUpgradePatchCSS">
+  /* Eye-friendly light & dark themes */
+  :root {
+    --tg-bg: #F3F5F9 !important;
+    --tg-card: #FFFFFF !important;
+    --tg-text: #1E293B !important;
+    --tg-text-sec: #5B6B82 !important;
+  }
+  body.dark-mode {
+    --tg-bg: #131924 !important;
+    --tg-card: #1B2433 !important;
+    --tg-text: #E6EDF6 !important;
+    --tg-text-sec: #9AA9BF !important;
+    background: #131924 !important;
+    color: #E6EDF6 !important;
+  }
+
+  /* Crisp White Sidebar */
+  #sidebar {
+    background: #FFFFFF !important;
+    color: #1E293B !important;
+    border-right: 1px solid #E2E8F0 !important;
+    box-shadow: 0 12px 36px rgba(15, 23, 42, 0.14) !important;
+  }
+  #sidebar .sb-head-card {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    color: #1E293B !important;
+  }
+  #sidebar .sb-brand-name,
+  #sidebar .sidebar-section-title,
+  #sidebar .sb-label,
+  #sidebar #darkModeLabel {
+    color: #1E293B !important;
+  }
+  #sidebar .sb-brand-sub,
+  #sidebar .sb-version {
+    color: #64748B !important;
+  }
+  #sidebar .sb-icon-tile {
+    background: #F8FAFC !important;
+    color: #1E293B !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+  #sidebar .sb-icon-tile:hover {
+    background: #EFF6FF !important;
+    border-color: #BFDBFE !important;
+  }
+  #sidebar .theme-toggle-wrap,
+  #sidebar .sidebar-lang-box {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    color: #1E293B !important;
+  }
+  #sidebar #sbNameInput {
+    background: #FFFFFF !important;
+    color: #1E293B !important;
+    border: 1px solid #CBD5E1 !important;
+  }
+  body.dark-mode #sidebar {
+    background: #1B2433 !important;
+    color: #E6EDF6 !important;
+    border-right-color: #2C3A50 !important;
+  }
+  body.dark-mode #sidebar .sb-head-card,
+  body.dark-mode #sidebar .sb-icon-tile,
+  body.dark-mode #sidebar .theme-toggle-wrap,
+  body.dark-mode #sidebar .sidebar-lang-box {
+    background: #222D40 !important;
+    border-color: #2C3A50 !important;
+    color: #E6EDF6 !important;
+  }
+  body.dark-mode #sidebar .sb-brand-name,
+  body.dark-mode #sidebar .sidebar-section-title,
+  body.dark-mode #sidebar .sb-label,
+  body.dark-mode #sidebar #darkModeLabel {
+    color: #E6EDF6 !important;
+  }
+
+  /* Centered Notification Modal */
+  #notifModal.modal-center-di {
+    display: none;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px !important;
+  }
+  #notifModal.modal-center-di.open,
+  #notifModal.modal-center-di.show,
+  #notifModal.modal-center-di.active {
+    display: flex !important;
+  }
+  #notifModal.modal-center-di .modal-content,
+  #notifModal.modal-center-di > div {
+    max-width: 440px !important;
+    width: 100% !important;
+    max-height: 78vh !important;
+    margin: auto !important;
+    border-radius: 24px !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28) !important;
+    transform: none !important;
+    right: auto !important;
+    left: auto !important;
+  }
+
+  /* Bengali Logout Confirmation Modal */
+  #diLogoutConfirmModal {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    padding: 18px;
+  }
+  #diLogoutConfirmModal.show { display: flex; }
+  #diLogoutConfirmCard {
+    width: 100%;
+    max-width: 340px;
+    background: var(--tg-card);
+    color: var(--tg-text);
+    border-radius: 22px;
+    padding: 22px;
+    text-align: center;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+  }
+  #diLogoutConfirmCard h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; }
+  #diLogoutConfirmCard p { margin: 0 0 18px; font-size: 13.5px; color: var(--tg-text-sec); }
+  .di-lc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .di-lc-btns button {
+    border: none; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .di-lc-yes { background: #DC2626; color: #FFFFFF; }
+  .di-lc-no { background: #E2E8F0; color: #1E293B; }
+  body.dark-mode .di-lc-no { background: #334155; color: #E6EDF6; }
+</style>
+
+<div id="diLogoutConfirmModal" role="dialog" aria-modal="true" aria-labelledby="diLogoutTitle">
+  <div id="diLogoutConfirmCard">
+    <h3 id="diLogoutTitle">আপনি কি সত্যিই লগআউট করতে চান?</h3>
+    <p>লগআউট করলে আবার লগইন করতে আপনার ইমেইল/নম্বর ও পাসওয়ার্ড প্রয়োজন হবে।</p>
+    <div class="di-lc-btns">
+      <button type="button" class="di-lc-no" onclick="window.__closeLogoutConfirm()">না</button>
+      <button type="button" class="di-lc-yes" onclick="window.__confirmLogoutYes()">হ্যাঁ</button>
+    </div>
+  </div>
+</div>
+
+<script id="diUpgradePatchJS">
+(function(){
+  window.__openLogoutConfirm = function(){
+    var m = document.getElementById('diLogoutConfirmModal');
+    if (m) m.classList.add('show');
+  };
+  window.__closeLogoutConfirm = function(){
+    var m = document.getElementById('diLogoutConfirmModal');
+    if (m) m.classList.remove('show');
+  };
+  window.__confirmLogoutYes = function(){
+    window.__closeLogoutConfirm();
+    if (typeof closeSidebar === 'function') closeSidebar();
+    if (typeof origExitAppNow === 'function') {
+      origExitAppNow();
+    } else if (typeof handleLogout === 'function') {
+      handleLogout();
+    }
+  };
+  var origExitAppNow = window.exitAppNow;
+  window.exitAppNow = function(){
+    window.__openLogoutConfirm();
+  };
+
+  // Device system notification bridge (Android NotificationManager + Web Notification API)
+  window.diSendDeviceNotification = function(title, body){
+    try {
+      if (window.Android && typeof window.Android.showNotification === 'function') {
+        window.Android.showNotification(String(title || 'Daily Income'), String(body || ''));
+        return true;
+      }
+      if ('Notification' in window) {
+        if (Notification.permission === 'granted') {
+          new Notification(String(title || 'Daily Income'), { body: String(body || '') });
+          return true;
+        }
+        if (Notification.permission !== 'denied') {
+          Notification.requestPermission().then(function(perm){
+            if (perm === 'granted') {
+              new Notification(String(title || 'Daily Income'), { body: String(body || '') });
+            }
+          });
+        }
+      }
+    } catch (_) {}
+    return false;
+  };
+})();
+</script>
+
 </body>
 </html>

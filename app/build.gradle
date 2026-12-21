@@ -2,27 +2,31 @@ plugins {
     id 'com.android.application'
 }
 
-// রিলিজ সাইনিং: প্রজেক্ট ফোল্ডারে keystore.properties থাকলে তা ব্যবহার হবে (নিচের গাইড দেখুন)
+def keystorePropsFile = rootProject.file('keystore.properties')
 def keystoreProps = new Properties()
-def keystoreFile = rootProject.file('keystore.properties')
-if (keystoreFile.exists()) { keystoreProps.load(new FileInputStream(keystoreFile)) }
+if (keystorePropsFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
 
 android {
     namespace 'com.dailyincome.app'
-    compileSdk 35
+    compileSdk 34
 
     defaultConfig {
-        applicationId "com.dailyincome.app"
-        minSdk 24
-        targetSdk 35
+        applicationId 'com.dailyincome.app'
+        minSdk 23
+        targetSdk 34
         versionCode 1
-        versionName "1.0"
+        versionName '1.0.0'
+        buildConfigField 'String', 'UNITY_GAME_ID', '"800545130"'
+        buildConfigField 'String', 'UNITY_PLACEMENT_ID', '"BP Rewarded_Android"'
+        buildConfigField 'boolean', 'UNITY_TEST_MODE', 'false'
     }
 
     signingConfigs {
-        if (keystoreFile.exists()) {
-            release {
-                storeFile rootProject.file(keystoreProps['storeFile'])
+        release {
+            if (keystorePropsFile.exists()) {
+                storeFile file(keystoreProps['storeFile'])
                 storePassword keystoreProps['storePassword']
                 keyAlias keystoreProps['keyAlias']
                 keyPassword keystoreProps['keyPassword']
@@ -35,18 +39,29 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (keystoreFile.exists()) { signingConfig signingConfigs.release }
+            if (keystorePropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            minifyEnabled false
+            applicationIdSuffix '.debug'
         }
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 }
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.7.0'
-    implementation 'androidx.core:core:1.13.1'
-    implementation 'com.unity3d.ads:unity-ads:4.12.5'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.webkit:webkit:1.10.0'
+    implementation 'com.unity3d.ads:unity-ads:4.7.0'
 }
