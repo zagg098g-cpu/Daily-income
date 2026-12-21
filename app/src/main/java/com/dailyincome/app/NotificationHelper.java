@@ -36,7 +36,7 @@ public class NotificationHelper {
         PendingIntent pi = PendingIntent.getActivity(context, 0, intent, flags);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title == null ? "Daily Income" : title)
             .setContentText(message == null ? "" : message)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(message == null ? "" : message))

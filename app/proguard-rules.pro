@@ -7,7 +7,7 @@
     @android.webkit.JavascriptInterface <methods>;
 }
 
-# Unity Ads SDK 4.7.0 keep rules
+# Unity Ads SDK 4.12.0 keep rules
 -keepattributes SourceFile,LineNumberTable
 -keepattributes JavascriptInterface
 -keep class com.unity3d.ads.** { *; }

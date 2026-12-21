@@ -7,11 +7,12 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
-import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -19,6 +20,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.webkit.WebViewAssetLoader;
 import com.unity3d.ads.IUnityAdsInitializationListener;
 import com.unity3d.ads.IUnityAdsLoadListener;
 import com.unity3d.ads.IUnityAdsShowListener;
@@ -26,10 +28,19 @@ import com.unity3d.ads.UnityAds;
 import com.unity3d.ads.UnityAdsShowOptions;
 
 public class MainActivity extends AppCompatActivity {
+    private static final String SAFE_PLACEMENT_FALLBACK = "Rewarded_Android";
     private WebView webView;
+    private WebViewAssetLoader assetLoader;
     private String unityGameId = BuildConfig.UNITY_GAME_ID;
-    private String defaultPlacementId = BuildConfig.UNITY_PLACEMENT_ID;
+    private String defaultPlacementId = sanitizePlacement(BuildConfig.UNITY_PLACEMENT_ID);
     private boolean testMode = BuildConfig.UNITY_TEST_MODE;
+
+    // Single-init & load/show synchronization guards
+    private boolean unityInitStarted = false;
+    private boolean isRewardedLoaded = false;
+    private boolean isRewardedLoading = false;
+    private String pendingShowPlacement = null;
+
     private ValueCallback<Uri[]> filePathCallback;
 
     private final ActivityResultLauncher<String> notifPermissionLauncher =
@@ -47,6 +58,16 @@ public class MainActivity extends AppCompatActivity {
             filePathCallback = null;
         });
 
+    private static String sanitizePlacement(String raw) {
+        if (raw == null) return SAFE_PLACEMENT_FALLBACK;
+        String trimmed = raw.trim();
+        // Unity Placement IDs never contain spaces (e.g. "BP Rewarded_Android" is a display name)
+        if (trimmed.isEmpty() || trimmed.contains(" ")) {
+            return SAFE_PLACEMENT_FALLBACK;
+        }
+        return trimmed;
+    }
+
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,20 +82,11 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        // Initialize Unity Ads SDK directly in onCreate (Game ID: 800545130, Placement: BP Rewarded_Android)
-        UnityAds.initialize(this, "800545130", false, new IUnityAdsInitializationListener() {
-            @Override
-            public void onInitializationComplete() {
-                // ইনিশিয়ালাইজ সফল হলে বিজ্ঞাপন প্রি-লোড হবে
-                loadRewardedAd(defaultPlacementId);
-            }
-
-            @Override
-            public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
-                // ব্যর্থ হলে JS-এ এরর পাঠানো হবে
-                emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs(message) + ");");
-            }
-        });
+        // Virtual HTTPS origin via WebViewAssetLoader:
+        // Fixes Google Sign-In origin restrictions and eliminates file:// & security-cookie errors.
+        assetLoader = new WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
 
         webView = findViewById(R.id.webView);
         CookieManager cookieManager = CookieManager.getInstance();
@@ -86,7 +98,7 @@ public class MainActivity extends AppCompatActivity {
         ws.setJavaScriptCanOpenWindowsAutomatically(true);
         ws.setDomStorageEnabled(true);
         ws.setDatabaseEnabled(true);
-        ws.setAllowFileAccess(true);
+        ws.setAllowFileAccess(false);
         ws.setAllowContentAccess(true);
         ws.setMediaPlaybackRequiresUserGesture(false);
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
@@ -96,12 +108,29 @@ public class MainActivity extends AppCompatActivity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // Initialize Unity Ads AFTER the WebView page is ready so callbacks never get lost
+                initUnityAdsOnce(unityGameId, testMode);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
                 if ("http".equals(scheme) || "https".equals(scheme)) {
                     String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
-                    if (host.contains("daily-income") || host.contains("firebase") || host.contains("gstatic") || host.contains("googleapis")) {
+                    if (host.equals("appassets.androidplatform.net")
+                        || host.contains("daily-income")
+                        || host.contains("firebase")
+                        || host.contains("accounts.google.com")
+                        || host.contains("gstatic")
+                        || host.contains("googleapis")) {
                         return false;
                     }
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
@@ -126,31 +155,82 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Loads bundled local app asset directly (never triggers AI Studio preview security cookie screen)
-        webView.loadUrl("file:///android_asset/index.html");
+        // 1. Load page FIRST on real virtual HTTPS origin (add appassets.androidplatform.net to Firebase Authorized Domains)
+        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
-        CookieManager.getInstance().flush();
-    }
+    // 2. Single-init guarded Unity Ads startup (never double-initializes from Java + JS)
+    private synchronized void initUnityAdsOnce(String gameId, boolean isTest) {
+        if (unityInitStarted || UnityAds.isInitialized()) {
+            return;
+        }
+        unityInitStarted = true;
+        unityGameId = (gameId == null || gameId.trim().isEmpty()) ? BuildConfig.UNITY_GAME_ID : gameId.trim();
+        testMode = isTest;
 
-    private void loadRewardedAd(String placementId) {
-        final String pid = (placementId == null || placementId.trim().isEmpty()) ? defaultPlacementId : placementId.trim();
-        UnityAds.load(pid, new IUnityAdsLoadListener() {
+        UnityAds.initialize(this, unityGameId, testMode, new IUnityAdsInitializationListener() {
             @Override
-            public void onUnityAdsAdLoaded(String id) {}
+            public void onInitializationComplete() {
+                loadRewardedAd(defaultPlacementId);
+            }
 
             @Override
-            public void onUnityAdsFailedToLoad(String id, UnityAds.UnityAdsLoadError error, String message) {
+            public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
+                unityInitStarted = false;
                 emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs(message) + ");");
             }
         });
     }
 
-    private void showRewardedAd(String placementId) {
-        final String pid = (placementId == null || placementId.trim().isEmpty()) ? defaultPlacementId : placementId.trim();
+    private void loadRewardedAd(String placementId) {
+        final String pid = sanitizePlacement(placementId);
+        if (isRewardedLoading) return;
+        isRewardedLoading = true;
+        isRewardedLoaded = false;
+
+        UnityAds.load(pid, new IUnityAdsLoadListener() {
+            @Override
+            public void onUnityAdsAdLoaded(String id) {
+                isRewardedLoading = false;
+                isRewardedLoaded = true;
+                // If user tapped Watch Ad before load finished, show automatically now
+                if (pendingShowPlacement != null) {
+                    String toShow = pendingShowPlacement;
+                    pendingShowPlacement = null;
+                    showRewardedAdNow(toShow);
+                }
+            }
+
+            @Override
+            public void onUnityAdsFailedToLoad(String id, UnityAds.UnityAdsLoadError error, String message) {
+                isRewardedLoading = false;
+                isRewardedLoaded = false;
+                pendingShowPlacement = null;
+                emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs(message) + ");");
+            }
+        });
+    }
+
+    private void requestShowRewardedAd(String placementId) {
+        final String pid = sanitizePlacement(placementId);
+        runOnUiThread(() -> {
+            if (!UnityAds.isInitialized()) {
+                pendingShowPlacement = pid;
+                initUnityAdsOnce(unityGameId, testMode);
+                return;
+            }
+            if (isRewardedLoaded) {
+                showRewardedAdNow(pid);
+            } else {
+                // Wait for ad to finish loading, then auto-show
+                pendingShowPlacement = pid;
+                loadRewardedAd(pid);
+            }
+        });
+    }
+
+    private void showRewardedAdNow(String pid) {
+        isRewardedLoaded = false;
         runOnUiThread(() -> UnityAds.show(MainActivity.this, pid, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
             @Override
             public void onUnityAdsShowFailure(String id, UnityAds.UnityAdsShowError error, String message) {
@@ -176,6 +256,12 @@ public class MainActivity extends AppCompatActivity {
         }));
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        CookieManager.getInstance().flush();
+    }
+
     private void emitJs(String js) {
         runOnUiThread(() -> {
             if (webView != null) webView.evaluateJavascript(js, null);
@@ -190,34 +276,22 @@ public class MainActivity extends AppCompatActivity {
     public class UnityAdsBridge {
         @JavascriptInterface
         public void initialize(String gameId, boolean isTest) {
-            if (gameId != null && !gameId.trim().isEmpty()) unityGameId = gameId.trim();
-            testMode = isTest;
-            runOnUiThread(() -> UnityAds.initialize(MainActivity.this, unityGameId, testMode, new IUnityAdsInitializationListener() {
-                @Override
-                public void onInitializationComplete() {
-                    loadRewardedAd(defaultPlacementId);
-                }
-
-                @Override
-                public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
-                    emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs(message) + ");");
-                }
-            }));
+            runOnUiThread(() -> initUnityAdsOnce(gameId, isTest));
         }
 
         @JavascriptInterface
         public void loadRewarded(String placementId) {
-            loadRewardedAd(placementId);
+            runOnUiThread(() -> loadRewardedAd(placementId));
         }
 
         @JavascriptInterface
         public void showRewarded(String placementId) {
-            showRewardedAd(placementId);
+            requestShowRewardedAd(placementId);
         }
 
         @JavascriptInterface
         public void showAd(String placementId) {
-            showRewardedAd(placementId);
+            requestShowRewardedAd(placementId);
         }
     }
 

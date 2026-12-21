@@ -793,7 +793,7 @@
         #userLockedScreen button{margin-top:16px;padding:11px 26px;border-radius:14px;font-weight:700;font-size:14px;background:#fff;color:#3730a3;}
         #userLockedScreen button.sec{background:rgba(255,255,255,.18);color:#fff;}
     </style>
-    <!-- Unity Ads Initialization (Game ID: 800545130 | Placement ID: BP Rewarded_Android) -->
+    <!-- Unity Ads Initialization (Game ID: 800545130 | Placement ID: Rewarded_Android) -->
     <script id="unityAdsInit">
         (function (window) {
             'use strict';
@@ -801,7 +801,7 @@
             var UNITY_ADS_CONFIG = {
                 enabled: true,
                 gameId: '800545130',
-                placementId: 'BP Rewarded_Android',
+                placementId: 'Rewarded_Android',
                 testMode: false
             };
 
@@ -849,6 +849,7 @@
                     testMode: typeof ov.testMode === 'boolean' ? ov.testMode : UNITY_ADS_CONFIG.testMode
                 };
                 window.__unityAdsConfig = cfg;
+                if (window.__unityInitDone && !ov.force) { return { ok: true, bridgeFound: !!_getUnityBridge(), config: cfg }; }
                 if (!cfg.enabled || !cfg.gameId) {
                     return { ok: false, bridgeFound: false, config: cfg };
                 }
@@ -863,6 +864,7 @@
                         if (typeof bridge.loadRewarded === 'function') {
                             bridge.loadRewarded(cfg.placementId);
                         }
+                        window.__unityInitDone = true;
                         return { ok: true, bridgeFound: true, config: cfg };
                     } catch (err) {
                         return { ok: false, bridgeFound: true, error: String(err && err.message || err), config: cfg };
@@ -879,7 +881,8 @@
             function showUnityRewardedAd(customPlacement, callbacks) {
                 var cfg = window.__unityAdsConfig || UNITY_ADS_CONFIG;
                 if (!cfg.enabled || !cfg.gameId) return false;
-                var placement = String(customPlacement || cfg.placementId).trim();
+                var rawP = String(customPlacement || cfg.placementId || 'Rewarded_Android').trim();
+                var placement = (!rawP || rawP.indexOf(' ') !== -1) ? 'Rewarded_Android' : rawP;
                 var bridge = _getUnityBridge();
                 if (!bridge) return false;
                 _unityPendingCallbacks = callbacks || null;
@@ -907,8 +910,8 @@
             window.hasUnityAdsBridge = hasUnityAdsBridge;
             window.showUnityRewardedAd = showUnityRewardedAd;
 
-            // Auto-initialize with Game ID 800545130 & Placement ID BP Rewarded_Android
-            initUnityAds(UNITY_ADS_CONFIG);
+            // Auto-initialize with Game ID 800545130 & Placement ID Rewarded_Android
+            if (!window.__unityInitDone && !hasUnityAdsBridge()) { initUnityAds(UNITY_ADS_CONFIG); }
         })(window);
     </script>
 </head>
@@ -1119,7 +1122,7 @@
         <div class="sidebar-section">
             <div class="sidebar-section-title sb-label" id="reportPaymentTitle">রিপোর্ট ও পেমেন্ট</div>
             <div class="sb-icon-grid">
-                <!-- Notebook standalone sidebar button removed per user request -->
+                <!-- Notebook standalone sidebar button removed -->
 <button type="button" class="sb-icon-tile" data-feature="dailyHisab" onclick="openDailyHisabModal()" id="dailyHisabSidebarBtn">
                     <div class="sb-icon-badge" style="background:linear-gradient(135deg,#60a5fa,#1D4ED8)"><i class="ph-duotone ph-calculator"></i></div>
                     <span id="dailyHisabBtnText">দৈনিক হিসাব</span>
@@ -4491,7 +4494,7 @@
                 window.initUnityAds({
                     enabled: appSettings.unityEnabled !== false,
                     gameId: appSettings.unityGameId || '800545130',
-                    placementId: appSettings.unityPlacementId || 'BP Rewarded_Android',
+                    placementId: appSettings.unityPlacementId || 'Rewarded_Android',
                     testMode: appSettings.unityTestMode === true
                 });
             }
@@ -6381,7 +6384,7 @@
                 showToast(appLanguage === 'en' ? 'Unity Ads SDK is not connected. Open this app inside the Android APK with Unity Ads SDK.' : 'Unity Ads SDK সংযুক্ত নেই। অনুগ্রহ করে Unity Ads SDK যুক্ত Android APK থেকে বিজ্ঞাপন দেখুন।', 'warn');
                 return;
             }
-            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800545130', placementId: 'BP Rewarded_Android' };
+            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800545130', placementId: 'Rewarded_Android' };
             if (cfg.enabled === false) {
                 showToast(appLanguage === 'en' ? 'Unity Ads are currently turned off.' : 'Unity বিজ্ঞাপন বর্তমানে বন্ধ আছে।', 'warn');
                 return;
@@ -6389,7 +6392,7 @@
             _adWatching = true;
             const b = $('watchAdBtn');
             if (b) { b.disabled = true; b.innerHTML = `<i class="ph-duotone ph-spinner-gap"></i> <span>${appLanguage === 'en' ? 'Loading Unity Ad...' : 'বিজ্ঞাপন লোড হচ্ছে...'}</span>`; }
-            const launched = window.showUnityRewardedAd(cfg.placementId || 'BP Rewarded_Android', {
+            const launched = window.showUnityRewardedAd(cfg.placementId || 'Rewarded_Android', {
                 onComplete: () => creditAdEarning(),
                 onSkip: () => {
                     _adWatching = false;
@@ -6867,7 +6870,7 @@
                 showToast(appLanguage === 'en' ? 'Unity Ads SDK is not connected. Open this app inside the Android APK with Unity Ads SDK.' : 'Unity Ads SDK সংযুক্ত নেই। অনুগ্রহ করে Unity Ads SDK যুক্ত Android APK থেকে বিজ্ঞাপন দেখুন।', 'warn');
                 return;
             }
-            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800545130', placementId: 'BP Rewarded_Android' };
+            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800545130', placementId: 'Rewarded_Android' };
             if (cfg.enabled === false) {
                 showToast(appLanguage === 'en' ? 'Unity Ads are currently turned off.' : 'Unity বিজ্ঞাপন বর্তমানে বন্ধ আছে।', 'warn');
                 return;
@@ -6876,7 +6879,7 @@
             window._fiLastAdAt = Date.now();
             const btn = $('fiBtn_' + adId);
             if (btn) { btn.disabled = true; btn.innerHTML = `<i class="ph-duotone ph-spinner-gap"></i> ${appLanguage === 'en' ? 'Loading...' : 'লোড হচ্ছে...'}`; }
-            const launched = window.showUnityRewardedAd(cfg.placementId || 'BP Rewarded_Android', {
+            const launched = window.showUnityRewardedAd(cfg.placementId || 'Rewarded_Android', {
                 onComplete: async () => {
                     try {
                         const curUid = getActiveUid();
@@ -9592,7 +9595,7 @@
                 showToast(appLanguage === 'en' ? 'Unity Ads SDK is not connected. Open this app inside the Android APK with Unity Ads SDK.' : 'Unity Ads SDK সংযুক্ত নেই। অনুগ্রহ করে Unity Ads SDK যুক্ত Android APK থেকে বিজ্ঞাপন দেখুন।', 'warn');
                 return;
             }
-            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800545130', placementId: 'BP Rewarded_Android' };
+            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800545130', placementId: 'Rewarded_Android' };
             if (cfg.enabled === false) {
                 showToast(appLanguage === 'en' ? 'Unity Ads are currently turned off.' : 'Unity বিজ্ঞাপন বর্তমানে বন্ধ আছে।', 'warn');
                 return;
@@ -9601,7 +9604,7 @@
             _dhWatchingAd = true;
             const bUnity = $('dhWatchAdBtn');
             if (bUnity) { bUnity.disabled = true; bUnity.innerHTML = `<i class="ph-duotone ph-spinner-gap"></i> <span>${appLanguage === 'en' ? 'Loading...' : 'লোড হচ্ছে...'}</span>`; }
-            const launchedHisab = window.showUnityRewardedAd(cfg.placementId || 'BP Rewarded_Android', {
+            const launchedHisab = window.showUnityRewardedAd(cfg.placementId || 'Rewarded_Android', {
                 onComplete: async () => {
                     try {
                         const curUid = getActiveUid();
@@ -10032,12 +10035,11 @@
 </script>
 
 <style id="diUpgradePatchCSS">
-  /* Eye-friendly light & dark themes */
   :root {
     --tg-bg: #F3F5F9 !important;
     --tg-card: #FFFFFF !important;
-    --tg-text: #1E293B !important;
-    --tg-text-sec: #5B6B82 !important;
+    --tg-text: #0F172A !important;
+    --tg-text-sec: #475569 !important;
   }
   body.dark-mode {
     --tg-bg: #131924 !important;
@@ -10048,32 +10050,63 @@
     color: #E6EDF6 !important;
   }
 
-  /* Crisp White Sidebar */
-  #sidebar {
+  /* Guarantee removed buttons & notebook panel never display */
+  #notebookSidebarBtn,
+  #headerCheckinBtn,
+  #logoutBtn,
+  #dhPanelNotebook,
+  [data-feature="notebook"],
+  button[onclick*="openNotebookPage"],
+  .checkin-reminder-banner,
+  #checkinReminderBar {
+    display: none !important;
+  }
+
+  /* Pure White Sidebar with crisp dark-blue text & >=44px touch targets */
+  #sidebar, .sidebar {
     background: #FFFFFF !important;
-    color: #1E293B !important;
+    background-image: none !important;
+    color: #0F172A !important;
     border-right: 1px solid #E2E8F0 !important;
-    box-shadow: 0 12px 36px rgba(15, 23, 42, 0.14) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+  }
+  #sidebar::before, #sidebar::after,
+  .sidebar::before, .sidebar::after {
+    display: none !important;
+    background: none !important;
   }
   #sidebar .sb-head-card {
     background: #F8FAFC !important;
+    background-image: none !important;
     border: 1px solid #E2E8F0 !important;
-    color: #1E293B !important;
+    color: #0F172A !important;
   }
   #sidebar .sb-brand-name,
   #sidebar .sidebar-section-title,
   #sidebar .sb-label,
   #sidebar #darkModeLabel {
-    color: #1E293B !important;
+    color: #0F172A !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
   }
   #sidebar .sb-brand-sub,
-  #sidebar .sb-version {
-    color: #64748B !important;
+  #sidebar .sb-version,
+  #sidebar .sb-icon-sub {
+    color: #475569 !important;
+    opacity: 1 !important;
   }
   #sidebar .sb-icon-tile {
     background: #F8FAFC !important;
+    background-image: none !important;
     color: #1E293B !important;
     border: 1px solid #E2E8F0 !important;
+    min-height: 46px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+  }
+  #sidebar .sb-icon-tile span {
+    color: #1E293B !important;
+    opacity: 1 !important;
   }
   #sidebar .sb-icon-tile:hover {
     background: #EFF6FF !important;
@@ -10082,16 +10115,18 @@
   #sidebar .theme-toggle-wrap,
   #sidebar .sidebar-lang-box {
     background: #F8FAFC !important;
+    background-image: none !important;
     border: 1px solid #E2E8F0 !important;
-    color: #1E293B !important;
+    color: #0F172A !important;
   }
   #sidebar #sbNameInput {
     background: #FFFFFF !important;
-    color: #1E293B !important;
+    color: #0F172A !important;
     border: 1px solid #CBD5E1 !important;
   }
-  body.dark-mode #sidebar {
+  body.dark-mode #sidebar, body.dark-mode .sidebar {
     background: #1B2433 !important;
+    background-image: none !important;
     color: #E6EDF6 !important;
     border-right-color: #2C3A50 !important;
   }
@@ -10106,7 +10141,8 @@
   body.dark-mode #sidebar .sb-brand-name,
   body.dark-mode #sidebar .sidebar-section-title,
   body.dark-mode #sidebar .sb-label,
-  body.dark-mode #sidebar #darkModeLabel {
+  body.dark-mode #sidebar #darkModeLabel,
+  body.dark-mode #sidebar .sb-icon-tile span {
     color: #E6EDF6 !important;
   }
 
@@ -10183,6 +10219,14 @@
 
 <script id="diUpgradePatchJS">
 (function(){
+  // Configurable backend API base for AI Support, AI NID Verification & server reward checks
+  window.DI_API_BASE = "https://ais-dev-5k7ftubuqz2wp5vbzzf4x5-814505615143.asia-east1.run.app";
+
+  // Suppress legacy notebook launcher safely
+  window.openNotebookPage = function(){
+    if (typeof openDailyHisabModal === 'function') openDailyHisabModal();
+  };
+
   window.__openLogoutConfirm = function(){
     var m = document.getElementById('diLogoutConfirmModal');
     if (m) m.classList.add('show');
@@ -10227,6 +10271,34 @@
       }
     } catch (_) {}
     return false;
+  };
+
+  // Hook Bilingual AI Support Chat to backend /api/ai/support when DI_API_BASE is set
+  window.diAskAiSupport = async function(message, history){
+    var base = String(window.DI_API_BASE || '').replace(/\/+$/, '');
+    if (!base) {
+      return { ok: false, error: 'সার্ভার লিংক সেট করা হয়নি (window.DI_API_BASE)।' };
+    }
+    var resp = await fetch(base + '/api/ai/support', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: message, history: history || [] })
+    });
+    return resp.json();
+  };
+
+  // Hook AI NID Verification to backend /api/ai/verify-nid when DI_API_BASE is set
+  window.diVerifyNidWithAi = async function(payload){
+    var base = String(window.DI_API_BASE || '').replace(/\/+$/, '');
+    if (!base) {
+      return { verified: false, resetRequired: false, reasonBn: 'AI ভেরিফিকেশন সার্ভার লিংক সেট করা হয়নি।' };
+    }
+    var resp = await fetch(base + '/api/ai/verify-nid', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {})
+    });
+    return resp.json();
   };
 })();
 </script>

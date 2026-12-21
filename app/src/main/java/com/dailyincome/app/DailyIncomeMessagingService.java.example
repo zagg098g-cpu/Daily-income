@@ -1,0 +1,25 @@
+// Rename to DailyIncomeMessagingService.java after adding app/google-services.json
+// and uncommenting firebase-messaging in app/build.gradle + <service> in AndroidManifest.xml.
+package com.dailyincome.app;
+
+import com.google.firebase.messaging.FirebaseMessagingService;
+import com.google.firebase.messaging.RemoteMessage;
+
+public class DailyIncomeMessagingService extends FirebaseMessagingService {
+    @Override
+    public void onMessageReceived(RemoteMessage message) {
+        String title = "Daily Income";
+        String body = "";
+        if (message.getNotification() != null) {
+            if (message.getNotification().getTitle() != null) title = message.getNotification().getTitle();
+            if (message.getNotification().getBody() != null) body = message.getNotification().getBody();
+        }
+        if (body.isEmpty() && message.getData().containsKey("body")) {
+            body = message.getData().get("body");
+        }
+        if (message.getData().containsKey("title")) {
+            title = message.getData().get("title");
+        }
+        NotificationHelper.show(getApplicationContext(), title, body);
+    }
+}

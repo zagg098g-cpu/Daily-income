@@ -1,20 +1,18 @@
-# Daily Income — Android Studio বিল্ড গাইড
+# Daily Income — সম্পূর্ণ আপডেট করা Android Studio বিল্ড গাইড
 
-## যা যা সেট করা আছে
-- **Unity Ads SDK 4.7.0** (`mavenCentral()` + `com.unity3d.ads:unity-ads:4.7.0`)
-- **Game ID**: `800545130` | **Placement ID**: `BP Rewarded_Android` | **Test Mode**: `false`
-- **Java 1.8 compileOptions** ও **R8/ProGuard** সিকিউরিটি (`minifyEnabled true`, `shrinkResources true`, `allowBackup="false"`)
-- **সাদা সাইডবার**, নোটবুক বাটন রিমুভ, হোম হেডার থেকে লগআউট ও চেক-ইন রিমুভ, বাংলা হ্যাঁ/না লগআউট কনফার্মেশন
-- **সেন্টার্ড নোটিফিকেশন মডাল** এবং **Android NotificationManager** পুশ নোটিফিকেশন সাপোর্ট
-- **ফার্স্ট ইনকাম (৩০ বিজ্ঞাপন/দিন)**: দেখা শেষ হলে অটোমেটিক সরে যায়, ২৪ ঘণ্টা পর রিসেট হয়
-- **পার-ইউজার গিফট কোড এক্সক্লুসিভিটি**, **এক ফোনে এক অ্যাকাউন্ট** ডিভাইস ফিঙ্গারপ্রিন্ট ও রুট ডিটেকশন
-- **হার্ডেনড Firebase RTDB Rules**: `firebase/database.rules.json`
+## এই জিপে যেসব সমস্যা ঠিক করা হয়েছে
+1. **Unity Ads SDK 4.12.0** (`4.7.0` থেকে আপগ্রেড করা হয়েছে) — দ্রুত লোডিং ও কম ক্র্যাশ।
+2. **Placement ID ফিক্স:** স্পেসসহ `BP Rewarded_Android` বদলে আসল `Rewarded_Android` বসানো হয়েছে; ভুল আইডি এলেও অটোমেটিক `Rewarded_Android`-এ ফিরে যাবে।
+3. **বিজ্ঞাপন লোড-অপেক্ষা কিউ:** অ্যাড লোড হওয়ার আগে বাটনে চাপ দিলে এখন অপেক্ষা করে এবং লোড শেষ হলেই অটোমেটিক বিজ্ঞাপন দেখায়।
+4. **সঠিক চালু হওয়ার ক্রম:** আগে `WebView` পেজ লোড হয়, তারপর `onPageFinished()`-এ একবারই `UnityAds.initialize` চলে (দুইবার চালু হওয়ার ঝুঁকি নেই)।
+5. **পুরোনো ফোনের PNG আইকন (API 23–25):** `mipmap-mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi` ফোল্ডারে আসল PNG `ic_launcher.png` ও `ic_launcher_round.png` যোগ করা হয়েছে।
+6. **ভার্চুয়াল HTTPS অরিজিন (`WebViewAssetLoader`):** `file://` বদলে `https://appassets.androidplatform.net/assets/index.html` ব্যবহার করা হয়েছে—তাই Google Sign-In ও Firebase Auth ঠিকমতো কাজ করে এবং কোনো কুকি এরর আসে না।
+7. **সম্পূর্ণ সাদা সাইডবার, নোটবুক/চেক-ইন/হেডার লগআউট হাইড, বাংলা হ্যাঁ/না লগআউট কনফার্মেশন ও সেন্টার্ড নোটিফিকেশন।**
+8. **হার্ডেনড Firebase RTDB Rules:** `firebase/database.rules.json`-এ `balance`, `totalEarned` ও `giftCodeClaims` সরাসরি ফোন থেকে বাড়ানো বন্ধ করা হয়েছে এবং দৈনিক আয়ের সীমা `500` টাকা রাখা হয়েছে।
+9. **AI সাপোর্ট ও AI এনআইডি হুক:** `window.DI_API_BASE`-এ আপনার সার্ভার URL সেট করলে APK থেকে সরাসরি Gemini AI সাপোর্ট ও NID যাচাই কাজ করবে।
 
-## APK / Play Store AAB বানানোর ধাপ
-1. Android Studio চালু করে **Open** ক্লিক করুন এবং এই ফোল্ডারটি সিলেক্ট করুন।
-2. Gradle Sync শেষ হতে দিন।
-3. Play Store-এর জন্য রিলিজ সাইনিং করতে `keystore.properties.example` ফাইলটি কপি করে `keystore.properties` নামে সেভ করুন এবং আপনার নিজস্ব `.jks` কী-স্টোর পাসওয়ার্ড দিন।
-4. **Build → Generate Signed Bundle / APK** থেকে:
-   - টেস্ট করার জন্য **APK** তৈরি করুন।
-   - Google Play Store-এর জন্য **Android App Bundle (.aab)** তৈরি করুন।
-5. Firebase Console → Realtime Database → **Rules** ট্যাবে `firebase/database.rules.json` এর রুলসগুলো পেস্ট করে **Publish** করুন।
+## আপনার নিজের কনসোল থেকে যে ৪টি কাজ করতে হবে
+1. **সাইন কী-স্টোর:** Android Studio → *Build → Generate Signed Bundle / APK → Create new...* দিয়ে নিজের `.jks` ফাইল তৈরি করুন (এটি কখনো হারাবেন না!) এবং `keystore.properties.example` কপি করে `keystore.properties` নামে সেভ করুন।
+2. **Firebase `google-services.json`:** Firebase Console (`daily-income-b7e3b`) থেকে `google-services.json` নামিয়ে `app/` ফোল্ডারে রাখুন; এরপর `app/build.gradle`, `build.gradle`, ও `AndroidManifest.xml`-এ FCM লাইনগুলো আনকমেন্ট করুন এবং `DailyIncomeMessagingService.java.example`-কে `.java` নামে রিনেম করুন।
+3. **Firebase Authorized Domains:** Firebase Console → Authentication → Settings → Authorized domains-এ **`appassets.androidplatform.net`** যোগ করুন (Google Sign-In-এর জন্য)।
+4. **Unity Dashboard ও ভার্সন কোড:** Unity Dashboard-এ Game ID `800545130` এবং Placement ID `Rewarded_Android` লাইভ আছে কিনা যাচাই করুন; টেস্ট শেষে `testMode` বন্ধ করুন এবং প্রতি নতুন Play Store আপডেটে `app/build.gradle`-এ `versionCode` ১ করে বাড়ান (`1 → 2 → 3`)।
