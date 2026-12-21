@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+// রিলিজ সাইনিং: প্রজেক্ট ফোল্ডারে keystore.properties থাকলে তা ব্যবহার হবে (নিচের গাইড দেখুন)
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) { keystoreProps.load(new FileInputStream(keystoreFile)) }
+
+android {
+    namespace 'com.dailyincome.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.dailyincome.app"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystoreFile.exists()) { signingConfig signingConfigs.release }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'com.unity3d.ads:unity-ads:4.12.5'
+}

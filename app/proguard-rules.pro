@@ -1,0 +1,6 @@
+-keepclassmembers class com.dailyincome.app.UnityAdsBridge { @android.webkit.JavascriptInterface <methods>; }
+-keepclassmembers class com.dailyincome.app.AppNativeBridge { @android.webkit.JavascriptInterface <methods>; }
+-keepattributes JavascriptInterface
+-keep class com.unity3d.ads.** { *; }
+-keep class com.unity3d.services.** { *; }
+-dontwarn com.unity3d.**
