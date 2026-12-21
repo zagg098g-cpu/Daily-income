@@ -18,6 +18,7 @@ android {
         applicationId 'com.dailyincome.app'
         minSdk 23
         targetSdk 34
+        multiDexEnabled true
         // IMPORTANT: Increment versionCode by +1 on every Play Store update (e.g. 1 -> 2 -> 3)
         versionCode 1
         versionName '1.0.0'
@@ -57,16 +58,28 @@ android {
         targetCompatibility = JavaVersion.VERSION_1_8
     }
 
+    packagingOptions {
+        resources {
+            excludes += ['/META-INF/{AL2.0,LGPL2.1}', 'META-INF/versions/**']
+        }
+    }
+
     buildFeatures {
         buildConfig true
     }
 }
 
 dependencies {
+    implementation 'androidx.multidex:multidex:2.0.1'
+    implementation 'androidx.core:core:1.12.0'
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'com.google.android.material:material:1.11.0'
     implementation 'androidx.webkit:webkit:1.11.0'
-    // Upgraded Unity Ads SDK from 4.7.0 -> 4.12.0 for faster loading and better stability
+    // Explicit Kotlin BOM + stdlib + coroutines required by Unity Ads 4.12.0 in Java-only projects
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.9.22')
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.22'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+    // Upgraded Unity Ads SDK 4.12.0
     implementation 'com.unity3d.ads:unity-ads:4.12.0'
     // Uncomment after adding app/google-services.json for background FCM push notifications:
     // implementation platform('com.google.firebase:firebase-bom:33.1.2')
