@@ -16,3 +16,8 @@
 2. **Firebase `google-services.json`:** Firebase Console (`daily-income-b7e3b`) থেকে `google-services.json` নামিয়ে `app/` ফোল্ডারে রাখুন; এরপর `app/build.gradle`, `build.gradle`, ও `AndroidManifest.xml`-এ FCM লাইনগুলো আনকমেন্ট করুন এবং `DailyIncomeMessagingService.java.example`-কে `.java` নামে রিনেম করুন।
 3. **Firebase Authorized Domains:** Firebase Console → Authentication → Settings → Authorized domains-এ **`appassets.androidplatform.net`** যোগ করুন (Google Sign-In-এর জন্য)।
 4. **Unity Dashboard ও ভার্সন কোড:** Unity Dashboard-এ Game ID `800545130` এবং Placement ID `Rewarded_Android` লাইভ আছে কিনা যাচাই করুন; টেস্ট শেষে `testMode` বন্ধ করুন এবং প্রতি নতুন Play Store আপডেটে `app/build.gradle`-এ `versionCode` ১ করে বাড়ান (`1 → 2 → 3`)।
+
+## সর্বশেষ আপডেট (২২ ডিসেম্বর ২০২৬)
+- targetSdk/compileSdk 36, AGP 8.9.1, Gradle 8.11.1 (JDK 17)।
+- সাইনিং কী তৈরি আছে: release-keystore.jks + keystore.properties। দুটোই নিরাপদে ব্যাকআপ রাখুন, কাউকে দেবেন না, Git-এ তুলবেন না। আগে অন্য কী দিয়ে অ্যাপ প্রকাশ করে থাকলে সেই পুরোনো কী ব্যবহার করুন।
+- নতুন firebase/database.rules.json Publish করার আগে পুরোনো রুল কপি করে রাখুন এবং অ্যাডমিন প্যানেল টেস্ট করুন।

@@ -77,6 +77,14 @@ public class MainActivity extends AppCompatActivity {
         try {
             setContentView(R.layout.activity_main);
             webView = findViewById(R.id.webView);
+            // Android 15+ edge-to-edge: keep the UI clear of status bar, nav bar and keyboard
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
+                androidx.core.graphics.Insets b = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                    | androidx.core.view.WindowInsetsCompat.Type.displayCutout() | androidx.core.view.WindowInsetsCompat.Type.ime());
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+                return androidx.core.view.WindowInsetsCompat.CONSUMED;
+            });
+            androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(true);
         } catch (Throwable t) {
             showFallbackError("Layout init error: " + t.getMessage());
             return;
@@ -252,7 +260,7 @@ public class MainActivity extends AppCompatActivity {
     private void loadRewardedAd(String placementId) {
         try {
             final String pid = sanitizePlacement(placementId);
-            if (isRewardedLoading) return;
+            if (!UnityAds.isInitialized() || isRewardedLoading) return;
             isRewardedLoading = true;
             isRewardedLoaded = false;
 
@@ -317,7 +325,9 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onUnityAdsShowStart(String id) {}
+                    public void onUnityAdsShowStart(String id) {
+                        emitJs("window.onUnityAdStarted && window.onUnityAdStarted();");
+                    }
 
                     @Override
                     public void onUnityAdsShowClick(String id) {}

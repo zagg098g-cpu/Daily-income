@@ -817,8 +817,11 @@
             }
 
             var _unityPendingCallbacks = null;
+            var _unityWatchdog = null;
+            window.onUnityAdStarted = function () { clearTimeout(_unityWatchdog); };
 
             function _clearUnityCallbacks() {
+                clearTimeout(_unityWatchdog);
                 _unityPendingCallbacks = null;
             }
 
@@ -886,6 +889,8 @@
                 var bridge = _getUnityBridge();
                 if (!bridge) return false;
                 _unityPendingCallbacks = callbacks || null;
+                clearTimeout(_unityWatchdog);
+                _unityWatchdog = setTimeout(function () { window.onUnityAdFailed('Ad load timeout'); }, 30000);
                 try {
                     if (typeof bridge.showRewarded === 'function') {
                         bridge.showRewarded(placement);
@@ -3724,6 +3729,31 @@
             return String(x || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
         }
         // ইউজারের মেসেজ অ্যাডমিনের সেভ করা ট্রিগারের সাথে মিলিয়ে অ্যাডমিনের লেখা উত্তরটাই হুবহু পাঠায় (নিজে কিছু বানায় না)
+        function diLocalAnswer(q) {
+            const s = String(q || '').toLowerCase(), en = !/[\u0980-\u09FF]/.test(s), a = appSettings || {}, u = currentUser || {};
+            const n = v => parseFloat(v || 0) || 0, lim = parseInt(a.dailyLimit || 10, 10) || 10;
+            const done = u.lastAdDate === getBDDate() ? n(u.todayAds) : 0;
+            const per = a.perAdEarning || a.adReward || a.adEarning;
+            const K = [
+              [/balance|ব্যালেন্স|টাকা কত/, `আপনার ব্যালেন্স ৳${n(u.balance).toFixed(2)}, মোট আয় ৳${n(u.totalEarned).toFixed(2)}।`, `Your balance is ৳${n(u.balance).toFixed(2)}, total earned ৳${n(u.totalEarned).toFixed(2)}.`],
+              [/withdraw|উইথড্র|টাকা তুল|উত্তোলন/, 'ওয়ালেটের উইথড্র অপশনে পদ্ধতি, নম্বর ও পরিমাণ দিন। অ্যাডমিন যাচাই করে অনুমোদন করবেন; স্ট্যাটাস হিস্ট্রিতে দেখবেন।', 'Open Withdraw in the wallet, choose a method, enter number and amount. An admin reviews it; check status in history.'],
+              [/deposit|ডিপোজিট|জমা/, 'ডিপোজিট অপশনে পদ্ধতি বেছে টাকা পাঠান, তারপর ট্রানজেকশন তথ্য সাবমিট করুন। অ্যাডমিন যাচাই করবেন।', 'In Deposit, choose a method, send the money, then submit the transaction details for admin review.'],
+              [/loan|লোন|ঋণ/, 'লোন অপশন থেকে আবেদন করুন। শর্ত ও ফি আবেদন স্ক্রিনে দেখানো হয়; অনুমোদন অ্যাডমিনের হাতে।', 'Apply from the Loan option. Terms and fees are shown there; approval is up to the admin.'],
+              [/first income|ফার্স্ট ইনকাম|প্রথম আয়|team|টিম/, 'টিম ট্যাব থেকে ফার্স্ট ইনকামের বিজ্ঞাপন দেখতে পারবেন।', 'Watch First Income ads from the Team tab.'],
+              [/refer|রেফার|invite/, `আপনার রেফার কোড ${u.appId || ''}। টিম ট্যাব থেকে লিংক শেয়ার করুন।`, `Your referral code is ${u.appId || ''}. Share your link from the Team tab.`],
+              [/hisab|হিসাব|credit|ক্রেডিট/, `দৈনিক হিসাবে বিজ্ঞাপন দেখে ক্রেডিট নিতে পারবেন। আপনার ক্রেডিট: ${u.hisabCredits ?? '-'}।`, `In Daily Hisab you can watch an ad for credits. Your credits: ${u.hisabCredits ?? '-'}.`],
+              [/task|টাস্ক|কাজ/, 'টাস্ক অংশ থেকে কাজ খুলুন এবং টাইমার শেষ হওয়া পর্যন্ত অপেক্ষা করুন।', 'Open a task and stay until its timer finishes.'],
+              [/check ?in|চেক.?ইন|spin|স্পিন/, 'চেক-ইন ও স্পিন অপশন চালু থাকলে সেখান থেকে বোনাস নিতে পারবেন।', 'If check-in or spin is enabled, claim bonuses there.'],
+              [/gift|গিফট/, 'সাইডবারের গিফট কোড অপশনে কোড লিখে সাবমিট করুন।', 'Enter your code under Gift Code in the sidebar.'],
+              [/shop|order|শপ|অর্ডার|পণ্য/, 'শপ থেকে পণ্য বেছে অর্ডার করুন; অর্ডার লিস্টে অবস্থা দেখা যাবে।', 'Pick a product in the Shop and track it in your orders.'],
+              [/password|পাসওয়ার্ড|login|লগইন/, 'লগইন পেজের পাসওয়ার্ড ভুলে গেছেন অপশন ব্যবহার করুন। পাসওয়ার্ড বা OTP কাউকে দেবেন না।', 'Use Forgot Password on the login page. Never share your password or OTP.'],
+              [/suspend|ban|ব্যান|সাসপেন্ড|delete|ডিলিট/, 'সাসপেনশন বা অ্যাকাউন্ট ডিলিটের বিষয় অ্যাডমিন দেখবেন। বিস্তারিত এখানে লিখে রাখুন।', 'An admin handles suspensions and deletion. Please leave the details here.'],
+              [/\bads?\b|বিজ্ঞাপন|অ্যাড/, `আজ ${done}/${lim}টি বিজ্ঞাপন দেখেছেন${per ? `, প্রতিটিতে ৳${per}` : ''}। পুরো বিজ্ঞাপন দেখলে তবেই যোগ হয়। লোড না হলে ইন্টারনেট দেখে একটু পরে চেষ্টা করুন।`, `You watched ${done}/${lim} ads today${per ? `, ৳${per} each` : ''}. Only completed ads count. If one fails to load, check internet and retry.`]
+            ];
+            const hit = K.find(k => k[0].test(s));
+            if (hit) return en ? hit[2] : hit[1];
+            return en ? 'I can help with balance, ads, withdraw, deposit, loan, referral, tasks, gift code and shop. Your message is saved for the admin too.' : 'ব্যালেন্স, বিজ্ঞাপন, উইথড্র, ডিপোজিট, লোন, রেফার, টাস্ক, গিফট কোড ও শপ নিয়ে সাহায্য করতে পারি। আপনার মেসেজ অ্যাডমিনের জন্যও সেভ হয়েছে।';
+        }
         function supportAiReplyFromAdmin(userText) {
             const uq = _supNorm(userText);
             if (!uq) return null;
@@ -3761,13 +3791,6 @@
             if (scored.length) {
                 const x = scored[0].item;
                 return String(x.text || x.message || '').trim() || null;
-            }
-            // ৩) কিছু না মিললে: ২ মিনিটে একবার ভদ্র ডিফল্ট উত্তর
-            if (_supportAdminTemplates.length && Date.now() - _lastSupportGenericAt > 120000) {
-                _lastSupportGenericAt = Date.now();
-                return appLanguage === 'en'
-                    ? 'Your message has been received. Admin will reply to you soon.'
-                    : 'আপনার মেসেজ পেয়েছি। অ্যাডমিন খুব শীঘ্রই উত্তর দেবেন।';
             }
             return null;
         }
@@ -3934,20 +3957,17 @@
                 if (text) {
                     try { await loadSupportAdminTemplates(); } catch (e0) {}
                 }
-                if (text && _supportAdminTemplates.length) {
-                    const aiText = supportAiReplyFromAdmin(text);
-                    if (aiText) {
+                if (text && appSettings.aiSupportEnabled !== false && appSettings.aiEnabled !== false) {
+                    // ক্রম: অ্যাডমিনের সেভ করা উত্তর → AI সার্ভার (থাকলে) → অ্যাপের বিল্ট-ইন সহকারী
+                    let aiText = supportAiReplyFromAdmin(text), source = 'admin_templates';
+                    if (!aiText && window.DI_API_BASE && window.diAskAiSupport) {
                         try {
-                            await new Promise(r => setTimeout(r, 700));
-                            await db.ref('supportMessages/' + sid).push({
-                                sender: 'admin',
-                                text: aiText,
-                                timestamp: Date.now(),
-                                fromAi: true,
-                                source: 'admin_templates'
-                            });
-                        } catch (e2) {}
+                            const r = await Promise.race([window.diAskAiSupport(text, []), new Promise(res => setTimeout(() => res(null), 8000))]);
+                            aiText = r && (r.reply || r.text); source = 'server_ai';
+                        } catch (e3) {}
                     }
+                    if (!aiText) { aiText = diLocalAnswer(text); source = 'app_assistant'; }
+                    try { await db.ref('supportMessages/' + sid).push({ sender: 'admin', text: aiText, timestamp: Date.now(), fromAi: true, source }); } catch (e2) {}
                 }
             } catch (e) {
                 const q = getSupportQueue();
@@ -10220,7 +10240,7 @@
 <script id="diUpgradePatchJS">
 (function(){
   // Configurable backend API base for AI Support, AI NID Verification & server reward checks
-  window.DI_API_BASE = "https://ais-dev-5k7ftubuqz2wp5vbzzf4x5-814505615143.asia-east1.run.app";
+  window.DI_API_BASE = ""; // নিজের পাবলিক AI সার্ভার থাকলে এখানে URL দিন
 
   // Suppress legacy notebook launcher safely
   window.openNotebookPage = function(){
