@@ -793,15 +793,15 @@
         #userLockedScreen button{margin-top:16px;padding:11px 26px;border-radius:14px;font-weight:700;font-size:14px;background:#fff;color:#3730a3;}
         #userLockedScreen button.sec{background:rgba(255,255,255,.18);color:#fff;}
     </style>
-    <!-- Unity Ads Initialization (Game ID: 800545130 | Placement ID: Rewarded_Android) -->
+    <!-- Unity Ads Initialization (Game ID: 800553462 | Placement ID: BP_Rewarded_Android) -->
     <script id="unityAdsInit">
         (function (window) {
             'use strict';
 
             var UNITY_ADS_CONFIG = {
                 enabled: true,
-                gameId: '800545130',
-                placementId: 'Rewarded_Android',
+                gameId: '800553462',
+                placementId: 'BP_Rewarded_Android',
                 testMode: false
             };
 
@@ -884,13 +884,13 @@
             function showUnityRewardedAd(customPlacement, callbacks) {
                 var cfg = window.__unityAdsConfig || UNITY_ADS_CONFIG;
                 if (!cfg.enabled || !cfg.gameId) return false;
-                var rawP = String(customPlacement || cfg.placementId || 'Rewarded_Android').trim();
-                var placement = (!rawP || rawP.indexOf(' ') !== -1) ? 'Rewarded_Android' : rawP;
+                var rawP = String(customPlacement || cfg.placementId || 'BP_Rewarded_Android').trim();
+                var placement = (!rawP || rawP.indexOf(' ') !== -1) ? 'BP_Rewarded_Android' : rawP;
                 var bridge = _getUnityBridge();
                 if (!bridge) return false;
                 _unityPendingCallbacks = callbacks || null;
                 clearTimeout(_unityWatchdog);
-                _unityWatchdog = setTimeout(function () { window.onUnityAdFailed('Ad load timeout'); }, 30000);
+                _unityWatchdog = setTimeout(function () { window.onUnityAdFailed('Ad load timeout'); }, 45000);
                 try {
                     if (typeof bridge.showRewarded === 'function') {
                         bridge.showRewarded(placement);
@@ -915,8 +915,9 @@
             window.hasUnityAdsBridge = hasUnityAdsBridge;
             window.showUnityRewardedAd = showUnityRewardedAd;
 
-            // Auto-initialize with Game ID 800545130 & Placement ID Rewarded_Android
-            if (!window.__unityInitDone && !hasUnityAdsBridge()) { initUnityAds(UNITY_ADS_CONFIG); }
+            // অ্যাডমিন সেটিংস আগে আসার সুযোগ দেওয়া হয়; ১.৫ সেকেন্ডে না এলে ডিফল্ট দিয়ে চালু
+            setTimeout(function () { if (!window.__unityInitDone) initUnityAds(UNITY_ADS_CONFIG); }, 1500);
+            
         })(window);
     </script>
 </head>
@@ -4513,8 +4514,8 @@
             if (typeof window.initUnityAds === 'function') {
                 window.initUnityAds({
                     enabled: appSettings.unityEnabled !== false,
-                    gameId: appSettings.unityGameId || '800545130',
-                    placementId: appSettings.unityPlacementId || 'Rewarded_Android',
+                    gameId: (appSettings.unityGameId && String(appSettings.unityGameId) !== '800545130') ? appSettings.unityGameId : '800553462',
+                    placementId: (appSettings.unityPlacementId && appSettings.unityPlacementId !== 'Rewarded_Android') ? appSettings.unityPlacementId : 'BP_Rewarded_Android',
                     testMode: appSettings.unityTestMode === true
                 });
             }
@@ -4979,9 +4980,29 @@
             } catch (e) { showToast(t('regFailed'), 'danger'); hideAppLoader(); }
         }
 
+        function diPushToPhone(list) {
+            try {
+                if (!currentUser || !window.diSendDeviceNotification) return;
+                const key = 'diPushed_' + currentUser.uid;
+                let st = null; try { st = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+                if (!st) st = { since: Date.now() - 60000, seen: [] };
+                list.forEach(n => {
+                    if (!n || n.read || (n.targetUid && n.targetUid !== currentUser.uid)) return;
+                    const title = String(n.title || 'Daily Income'), body = String(n.body || n.message || n.text || '');
+                    const id = (n.id || '') + '|' + title + '|' + body.slice(0, 60);
+                    const ts = Number(n.timestamp || n.createdAt || n.updatedAt || 0);
+                    if (st.seen.indexOf(id) !== -1 || (ts ? ts < st.since : Date.now() - st.since < 75000)) return;
+                    st.seen.push(id);
+                    window.diSendDeviceNotification(title, body);
+                });
+                st.seen = st.seen.slice(-300);
+                localStorage.setItem(key, JSON.stringify(st));
+            } catch (e) {}
+        }
         function mergeUserMessages() {
             const globalFiltered = (notifications || []).filter(n => n && !(n.forNewUsers || n.newUsersOnly || n.isNewUser || n.newUser24h || n.target === 'new' || n.target === 'new_users'));
             const sysNotifs = [];
+            setTimeout(() => diPushToPhone(globalFiltered.concat(userMessages || [], sysNotifs)), 0);
             const latestRepay = (userLoanRepayments && userLoanRepayments.length > 0) ? userLoanRepayments[0] : null;
             const normUserRepay = typeof userLoanRepayStatus === 'string' ? { status: userLoanRepayStatus } : userLoanRepayStatus;
             const repayObj = normUserRepay || latestRepay || null;
@@ -6404,7 +6425,7 @@
                 showToast(appLanguage === 'en' ? 'Unity Ads SDK is not connected. Open this app inside the Android APK with Unity Ads SDK.' : 'Unity Ads SDK সংযুক্ত নেই। অনুগ্রহ করে Unity Ads SDK যুক্ত Android APK থেকে বিজ্ঞাপন দেখুন।', 'warn');
                 return;
             }
-            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800545130', placementId: 'Rewarded_Android' };
+            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800553462', placementId: 'BP_Rewarded_Android' };
             if (cfg.enabled === false) {
                 showToast(appLanguage === 'en' ? 'Unity Ads are currently turned off.' : 'Unity বিজ্ঞাপন বর্তমানে বন্ধ আছে।', 'warn');
                 return;
@@ -6412,7 +6433,7 @@
             _adWatching = true;
             const b = $('watchAdBtn');
             if (b) { b.disabled = true; b.innerHTML = `<i class="ph-duotone ph-spinner-gap"></i> <span>${appLanguage === 'en' ? 'Loading Unity Ad...' : 'বিজ্ঞাপন লোড হচ্ছে...'}</span>`; }
-            const launched = window.showUnityRewardedAd(cfg.placementId || 'Rewarded_Android', {
+            const launched = window.showUnityRewardedAd(cfg.placementId || 'BP_Rewarded_Android', {
                 onComplete: () => creditAdEarning(),
                 onSkip: () => {
                     _adWatching = false;
@@ -6420,11 +6441,11 @@
                     renderAdSection();
                     showToast(appLanguage === 'en' ? 'Please watch the full ad to earn.' : 'আয় করতে সম্পূর্ণ বিজ্ঞাপন দেখুন।', 'warn');
                 },
-                onError: () => {
+                onError: (err) => {
                     _adWatching = false;
                     _locks.ad = false;
                     renderAdSection();
-                    showToast(appLanguage === 'en' ? 'Unity Ad is not ready yet. Please try again.' : 'Unity অ্যাড এখনো প্রস্তুত নয়। একটু পর আবার চেষ্টা করুন।', 'warn');
+                    showToast((appLanguage === 'en' ? 'Unity Ad is not ready yet. Please try again.' : 'Unity অ্যাড এখনো প্রস্তুত নয়। একটু পর আবার চেষ্টা করুন।') + (err ? ' [' + err + ']' : ''), 'warn');
                 }
             });
             if (!launched) {
@@ -6890,7 +6911,7 @@
                 showToast(appLanguage === 'en' ? 'Unity Ads SDK is not connected. Open this app inside the Android APK with Unity Ads SDK.' : 'Unity Ads SDK সংযুক্ত নেই। অনুগ্রহ করে Unity Ads SDK যুক্ত Android APK থেকে বিজ্ঞাপন দেখুন।', 'warn');
                 return;
             }
-            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800545130', placementId: 'Rewarded_Android' };
+            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800553462', placementId: 'BP_Rewarded_Android' };
             if (cfg.enabled === false) {
                 showToast(appLanguage === 'en' ? 'Unity Ads are currently turned off.' : 'Unity বিজ্ঞাপন বর্তমানে বন্ধ আছে।', 'warn');
                 return;
@@ -6899,7 +6920,7 @@
             window._fiLastAdAt = Date.now();
             const btn = $('fiBtn_' + adId);
             if (btn) { btn.disabled = true; btn.innerHTML = `<i class="ph-duotone ph-spinner-gap"></i> ${appLanguage === 'en' ? 'Loading...' : 'লোড হচ্ছে...'}`; }
-            const launched = window.showUnityRewardedAd(cfg.placementId || 'Rewarded_Android', {
+            const launched = window.showUnityRewardedAd(cfg.placementId || 'BP_Rewarded_Android', {
                 onComplete: async () => {
                     try {
                         const curUid = getActiveUid();
@@ -6941,10 +6962,10 @@
                     renderFirstIncomeAds();
                     showToast(appLanguage === 'en' ? 'Please watch the full ad to earn.' : 'আয় করতে সম্পূর্ণ বিজ্ঞাপন দেখুন।', 'warn');
                 },
-                onError: () => {
+                onError: (err) => {
                     _locks.fiAd = false;
                     renderFirstIncomeAds();
-                    showToast(appLanguage === 'en' ? 'Unity Ad is not ready yet. Please try again.' : 'Unity অ্যাড এখনো প্রস্তুত নয়। একটু পর আবার চেষ্টা করুন।', 'warn');
+                    showToast((appLanguage === 'en' ? 'Unity Ad is not ready yet. Please try again.' : 'Unity অ্যাড এখনো প্রস্তুত নয়। একটু পর আবার চেষ্টা করুন।') + (err ? ' [' + err + ']' : ''), 'warn');
                 }
             });
             if (!launched) {
@@ -9615,7 +9636,7 @@
                 showToast(appLanguage === 'en' ? 'Unity Ads SDK is not connected. Open this app inside the Android APK with Unity Ads SDK.' : 'Unity Ads SDK সংযুক্ত নেই। অনুগ্রহ করে Unity Ads SDK যুক্ত Android APK থেকে বিজ্ঞাপন দেখুন।', 'warn');
                 return;
             }
-            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800545130', placementId: 'Rewarded_Android' };
+            const cfg = window.__unityAdsConfig || window.UNITY_ADS_CONFIG || { enabled: true, gameId: '800553462', placementId: 'BP_Rewarded_Android' };
             if (cfg.enabled === false) {
                 showToast(appLanguage === 'en' ? 'Unity Ads are currently turned off.' : 'Unity বিজ্ঞাপন বর্তমানে বন্ধ আছে।', 'warn');
                 return;
@@ -9624,7 +9645,7 @@
             _dhWatchingAd = true;
             const bUnity = $('dhWatchAdBtn');
             if (bUnity) { bUnity.disabled = true; bUnity.innerHTML = `<i class="ph-duotone ph-spinner-gap"></i> <span>${appLanguage === 'en' ? 'Loading...' : 'লোড হচ্ছে...'}</span>`; }
-            const launchedHisab = window.showUnityRewardedAd(cfg.placementId || 'Rewarded_Android', {
+            const launchedHisab = window.showUnityRewardedAd(cfg.placementId || 'BP_Rewarded_Android', {
                 onComplete: async () => {
                     try {
                         const curUid = getActiveUid();
@@ -9655,10 +9676,10 @@
                     renderHisabHeaderCredits();
                     showToast(appLanguage === 'en' ? 'Please watch the full ad to earn credits.' : 'ক্রেডিট পেতে সম্পূর্ণ বিজ্ঞাপন দেখুন।', 'warn');
                 },
-                onError: () => {
+                onError: (err) => {
                     _dhWatchingAd = false;
                     renderHisabHeaderCredits();
-                    showToast(appLanguage === 'en' ? 'Unity Ad is not ready yet. Please try again.' : 'Unity অ্যাড এখনো প্রস্তুত নয়। একটু পর আবার চেষ্টা করুন।', 'warn');
+                    showToast((appLanguage === 'en' ? 'Unity Ad is not ready yet. Please try again.' : 'Unity অ্যাড এখনো প্রস্তুত নয়। একটু পর আবার চেষ্টা করুন।') + (err ? ' [' + err + ']' : ''), 'warn');
                 }
             });
             if (!launchedHisab) {

@@ -15,15 +15,15 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.dailyincome.app"
+        applicationId 'com.dailyincome.app'
         minSdk 23
         targetSdk 36
         multiDexEnabled true
         // IMPORTANT: Increment versionCode by +1 on every Play Store update (e.g. 1 -> 2 -> 3)
         versionCode 1
-        versionName "1.0.0"
-        buildConfigField 'String', 'UNITY_GAME_ID', '"800545130"'
-        buildConfigField 'String', 'UNITY_PLACEMENT_ID', '"Rewarded_Android"'
+        versionName '1.0.0'
+        buildConfigField 'String', 'UNITY_GAME_ID', '"800553462"'
+        buildConfigField 'String', 'UNITY_PLACEMENT_ID', '"BP_Rewarded_Android"'
         buildConfigField 'boolean', 'UNITY_TEST_MODE', 'false'
     }
 

@@ -28,7 +28,7 @@ import com.unity3d.ads.UnityAds;
 import com.unity3d.ads.UnityAdsShowOptions;
 
 public class MainActivity extends AppCompatActivity {
-    private static final String SAFE_PLACEMENT_FALLBACK = "Rewarded_Android";
+    private static final String SAFE_PLACEMENT_FALLBACK = "BP_Rewarded_Android";
     private WebView webView;
     private WebViewAssetLoader assetLoader;
     private String unityGameId = BuildConfig.UNITY_GAME_ID;
@@ -40,6 +40,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean isRewardedLoaded = false;
     private boolean isRewardedLoading = false;
     private String pendingShowPlacement = null;
+    private int loadRetries = 0;
 
     private ValueCallback<Uri[]> filePathCallback;
 
@@ -61,7 +62,7 @@ public class MainActivity extends AppCompatActivity {
     private static String sanitizePlacement(String raw) {
         if (raw == null) return SAFE_PLACEMENT_FALLBACK;
         String trimmed = raw.trim();
-        // Unity Placement IDs never contain spaces (e.g. "BP Rewarded_Android" is a display name)
+        // Unity Placement IDs never contain spaces (e.g. "BP BP_Rewarded_Android" is a display name)
         if (trimmed.isEmpty() || trimmed.contains(" ")) {
             return SAFE_PLACEMENT_FALLBACK;
         }
@@ -248,7 +249,8 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
                     unityInitStarted = false;
-                    emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs(message) + ");");
+                    emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs("INIT " + error.name() + " - " + message) + ");");
+                    pendingShowPlacement = null;
                 }
             });
         } catch (Throwable t) {
@@ -269,6 +271,7 @@ public class MainActivity extends AppCompatActivity {
                 public void onUnityAdsAdLoaded(String id) {
                     isRewardedLoading = false;
                     isRewardedLoaded = true;
+                    loadRetries = 0;
                     if (pendingShowPlacement != null) {
                         String toShow = pendingShowPlacement;
                         pendingShowPlacement = null;
@@ -280,8 +283,15 @@ public class MainActivity extends AppCompatActivity {
                 public void onUnityAdsFailedToLoad(String id, UnityAds.UnityAdsLoadError error, String message) {
                     isRewardedLoading = false;
                     isRewardedLoaded = false;
+                    android.util.Log.e("UnityAds", "Load failed: " + id + " " + error.name() + " " + message);
+                    if (loadRetries < 2) {
+                        loadRetries++;
+                        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> loadRewardedAd(pid), 4000);
+                        return;
+                    }
+                    loadRetries = 0;
                     pendingShowPlacement = null;
-                    emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs(message) + ");");
+                    emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs("LOAD " + error.name() + " - " + message) + ");");
                 }
             });
         } catch (Throwable t) {

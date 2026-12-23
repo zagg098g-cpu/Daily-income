@@ -1,10 +1,12 @@
 {
   "rules": {
-    ".read": false,
-    ".write": false,
+    ".read": "(auth != null && root.child('admins').child(auth.uid).val() === true)",
+    ".write": "(auth != null && root.child('admins').child(auth.uid).val() === true)",
     "admins": {
-      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
-      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+      "$a": {
+        ".read": "auth != null && auth.uid === $a",
+        ".validate": "newData.isBoolean()"
+      }
     },
     "settings": {
       ".read": "auth != null",
@@ -22,31 +24,44 @@
       ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
-        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "(auth != null && root.child('admins').child(auth.uid).val() === true) || (auth != null && auth.uid === $uid && newData.exists())",
         "balance": {
-          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
           ".validate": "newData.isNumber() && newData.val() >= 0"
         },
         "totalEarned": {
-          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
           ".validate": "newData.isNumber() && newData.val() >= 0"
         },
         "dailyEarned": {
           "$dateKey": {
-            ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
           }
         },
         "suspended": {
-          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+          ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val() || (!data.exists() && newData.val() === false)"
         },
         "controls": {
-          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+          "$k": {
+            ".validate": "newData.hasChildren() || (auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val()",
+            "$c": {
+              ".validate": "newData.hasChildren() || (auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val()"
+            }
+          }
         },
         "giftCodeClaims": {
           "$codeKey": {
-            ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
             ".validate": "!data.exists() || newData.child('claimedAt').val() >= data.child('claimedAt').val()"
+          }
+        },
+        ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || ((data.child('banned').val() !== true || newData.child('banned').val() === true) && (data.child('suspended').val() !== true || newData.child('suspended').val() === true))",
+        "banned": {
+          ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val() || (!data.exists() && newData.val() === false)"
+        },
+        "loanStatus": {
+          "status": {
+            ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val() || newData.val() === 'pending'"
+          },
+          "verified": {
+            ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val() || newData.val() === false"
           }
         }
       }
@@ -84,7 +99,13 @@
     "loanRequests": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
-        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)"
+        ".write": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        "status": {
+          ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val() || newData.val() === 'pending'"
+        },
+        "verified": {
+          ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val() || newData.val() === false"
+        }
       }
     },
     "withdrawRequests": {
@@ -160,7 +181,10 @@
         "userId"
       ],
       "$id": {
-        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid"
+        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid",
+        "status": {
+          ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val() || newData.val() === 'pending'"
+        }
       }
     },
     "withdrawals": {
@@ -170,7 +194,13 @@
         "userId"
       ],
       "$id": {
-        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid"
+        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid",
+        "status": {
+          ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val() || newData.val() === 'pending'"
+        },
+        "amount": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        }
       }
     },
     "deposits": {
@@ -180,7 +210,13 @@
         "userId"
       ],
       "$id": {
-        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid"
+        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid",
+        "status": {
+          ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val() || newData.val() === 'pending'"
+        },
+        "amount": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        }
       }
     },
     "loanRepayments": {
@@ -190,7 +226,13 @@
         "userId"
       ],
       "$id": {
-        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid"
+        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid",
+        "status": {
+          ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val() || newData.val() === 'pending'"
+        },
+        "amount": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        }
       }
     },
     "priyoShoppingOrders": {
@@ -200,7 +242,10 @@
         "userId"
       ],
       "$id": {
-        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid"
+        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid",
+        "status": {
+          ".validate": "(auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() === data.val() || newData.val() === 'pending'"
+        }
       }
     },
     "transactions": {
