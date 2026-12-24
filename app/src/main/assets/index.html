@@ -890,7 +890,7 @@
                 if (!bridge) return false;
                 _unityPendingCallbacks = callbacks || null;
                 clearTimeout(_unityWatchdog);
-                _unityWatchdog = setTimeout(function () { window.onUnityAdFailed('Ad load timeout'); }, 45000);
+                _unityWatchdog = setTimeout(function () { if (window.UnityAdsBridge && window.UnityAdsBridge.cancelShow) window.UnityAdsBridge.cancelShow(); window.onUnityAdFailed('Ad load timeout'); }, 45000);
                 try {
                     if (typeof bridge.showRewarded === 'function') {
                         bridge.showRewarded(placement);
@@ -4512,7 +4512,7 @@
         function applyDynamicSettings(settings) {
             appSettings = settings || {};
             if (window.UnityAdsBridge && window.UnityAdsBridge.setLevelPlay) {
-                window.UnityAdsBridge.setLevelPlay(String(appSettings.levelPlayAppKey || ''), String(appSettings.levelPlayAdUnitId || ''));
+                window.UnityAdsBridge.setLevelPlay('', '');
             }
             if (typeof window.initUnityAds === 'function') {
                 window.initUnityAds({

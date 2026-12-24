@@ -21,11 +21,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.webkit.WebViewAssetLoader;
-import com.unity3d.ads.IUnityAdsInitializationListener;
-import com.unity3d.ads.IUnityAdsLoadListener;
-import com.unity3d.ads.IUnityAdsShowListener;
-import com.unity3d.ads.UnityAds;
-import com.unity3d.ads.UnityAdsShowOptions;
 
 public class MainActivity extends AppCompatActivity {
     private static final String SAFE_PLACEMENT_FALLBACK = "BP_Rewarded_Android";
@@ -78,6 +73,8 @@ public class MainActivity extends AppCompatActivity {
         try {
             setContentView(R.layout.activity_main);
             webView = findViewById(R.id.webView);
+            // অ্যাপ খোলার সাথে সাথেই বিজ্ঞাপন প্রস্তুত করা শুরু
+            initUnityAdsOnce(BuildConfig.UNITY_GAME_ID, false);
             // Android 15+ edge-to-edge: keep the UI clear of status bar, nav bar and keyboard
             androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
                 androidx.core.graphics.Insets b = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
@@ -399,6 +396,11 @@ public class MainActivity extends AppCompatActivity {
                 if (adUnitId != null && !adUnitId.trim().isEmpty()) levelPlayAdUnitId = adUnitId.trim();
                 initUnityAdsOnce(unityGameId, testMode);
             });
+        }
+
+        @JavascriptInterface
+        public void cancelShow() {
+            runOnUiThread(() -> pendingShowPlacement = null);
         }
 
         @JavascriptInterface
