@@ -34,3 +34,7 @@
 -dontwarn com.google.protobuf.**
 -dontwarn java.lang.invoke.**
 -dontwarn **
+
+-keep class com.unity3d.mediation.** { *; }
+-keep class com.ironsource.** { *; }
+-dontwarn com.ironsource.**

@@ -4511,11 +4511,14 @@
 
         function applyDynamicSettings(settings) {
             appSettings = settings || {};
+            if (window.UnityAdsBridge && window.UnityAdsBridge.setLevelPlay) {
+                window.UnityAdsBridge.setLevelPlay(String(appSettings.levelPlayAppKey || ''), String(appSettings.levelPlayAdUnitId || ''));
+            }
             if (typeof window.initUnityAds === 'function') {
                 window.initUnityAds({
                     enabled: appSettings.unityEnabled !== false,
-                    gameId: (appSettings.unityGameId && String(appSettings.unityGameId) !== '800545130') ? appSettings.unityGameId : '800553462',
-                    placementId: (appSettings.unityPlacementId && appSettings.unityPlacementId !== 'Rewarded_Android') ? appSettings.unityPlacementId : 'BP_Rewarded_Android',
+                    gameId: (appSettings.unityGameId && String(appSettings.unityGameId) === '800553462') ? appSettings.unityGameId : '800553462',
+                    placementId: (appSettings.unityPlacementId && appSettings.unityPlacementId === 'BP_Rewarded_Android') ? appSettings.unityPlacementId : 'BP_Rewarded_Android',
                     testMode: appSettings.unityTestMode === true
                 });
             }

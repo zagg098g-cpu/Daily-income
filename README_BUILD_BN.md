@@ -2,7 +2,7 @@
 
 ## এই জিপে যেসব সমস্যা ঠিক করা হয়েছে
 1. **Unity Ads SDK 4.12.0** (`4.7.0` থেকে আপগ্রেড করা হয়েছে) — দ্রুত লোডিং ও কম ক্র্যাশ।
-2. **Placement ID ফিক্স:** স্পেসসহ `BP Rewarded_Android` বদলে আসল `Rewarded_Android` বসানো হয়েছে; ভুল আইডি এলেও অটোমেটিক `Rewarded_Android`-এ ফিরে যাবে।
+2. **Placement ID ফিক্স:** স্পেসসহ `BP BP_Rewarded_Android` বদলে আসল `BP_Rewarded_Android` বসানো হয়েছে; ভুল আইডি এলেও অটোমেটিক `BP_Rewarded_Android`-এ ফিরে যাবে।
 3. **বিজ্ঞাপন লোড-অপেক্ষা কিউ:** অ্যাড লোড হওয়ার আগে বাটনে চাপ দিলে এখন অপেক্ষা করে এবং লোড শেষ হলেই অটোমেটিক বিজ্ঞাপন দেখায়।
 4. **সঠিক চালু হওয়ার ক্রম:** আগে `WebView` পেজ লোড হয়, তারপর `onPageFinished()`-এ একবারই `UnityAds.initialize` চলে (দুইবার চালু হওয়ার ঝুঁকি নেই)।
 5. **পুরোনো ফোনের PNG আইকন (API 23–25):** `mipmap-mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi` ফোল্ডারে আসল PNG `ic_launcher.png` ও `ic_launcher_round.png` যোগ করা হয়েছে।
@@ -15,7 +15,7 @@
 1. **সাইন কী-স্টোর:** Android Studio → *Build → Generate Signed Bundle / APK → Create new...* দিয়ে নিজের `.jks` ফাইল তৈরি করুন (এটি কখনো হারাবেন না!) এবং `keystore.properties.example` কপি করে `keystore.properties` নামে সেভ করুন।
 2. **Firebase `google-services.json`:** Firebase Console (`daily-income-b7e3b`) থেকে `google-services.json` নামিয়ে `app/` ফোল্ডারে রাখুন; এরপর `app/build.gradle`, `build.gradle`, ও `AndroidManifest.xml`-এ FCM লাইনগুলো আনকমেন্ট করুন এবং `DailyIncomeMessagingService.java.example`-কে `.java` নামে রিনেম করুন।
 3. **Firebase Authorized Domains:** Firebase Console → Authentication → Settings → Authorized domains-এ **`appassets.androidplatform.net`** যোগ করুন (Google Sign-In-এর জন্য)।
-4. **Unity Dashboard ও ভার্সন কোড:** Unity Dashboard-এ Game ID `800545130` এবং Placement ID `Rewarded_Android` লাইভ আছে কিনা যাচাই করুন; টেস্ট শেষে `testMode` বন্ধ করুন এবং প্রতি নতুন Play Store আপডেটে `app/build.gradle`-এ `versionCode` ১ করে বাড়ান (`1 → 2 → 3`)।
+4. **Unity Dashboard ও ভার্সন কোড:** Unity Dashboard-এ Game ID `800553462` এবং Placement ID `BP_Rewarded_Android` লাইভ আছে কিনা যাচাই করুন; টেস্ট শেষে `testMode` বন্ধ করুন এবং প্রতি নতুন Play Store আপডেটে `app/build.gradle`-এ `versionCode` ১ করে বাড়ান (`1 → 2 → 3`)।
 
 ## সর্বশেষ আপডেট (২২ ডিসেম্বর ২০২৬)
 - targetSdk/compileSdk 36, AGP 8.9.1, Gradle 8.11.1 (JDK 17)।

@@ -230,132 +230,136 @@ public class MainActivity extends AppCompatActivity {
         } catch (Throwable ignored) {}
     }
 
-    // Single-init guarded Unity Ads startup (never crashes app if SDK fails on device/builder)
+    // LevelPlay (Unity mediation): BP_ bidding placement শুধু mediation দিয়ে চলে
+    private String levelPlayAppKey = BuildConfig.LEVELPLAY_APP_KEY;
+    private String levelPlayAdUnitId = BuildConfig.LEVELPLAY_AD_UNIT_ID;
+    private boolean levelPlayReady = false;
+    private boolean rewardGiven = false;
+    private com.unity3d.mediation.rewarded.LevelPlayRewardedAd rewardedAd;
+
+    private void adFailed(String reason) {
+        pendingShowPlacement = null;
+        emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs(reason) + ");");
+    }
+
     private synchronized void initUnityAdsOnce(String gameId, boolean isTest) {
+        if (unityInitStarted || levelPlayAppKey.isEmpty() || levelPlayAdUnitId.isEmpty()) return;
+        unityInitStarted = true;
         try {
-            if (unityInitStarted || UnityAds.isInitialized()) {
-                return;
-            }
-            unityInitStarted = true;
-            unityGameId = (gameId == null || gameId.trim().isEmpty()) ? BuildConfig.UNITY_GAME_ID : gameId.trim();
-            testMode = isTest;
+            com.unity3d.mediation.LevelPlay.init(this,
+                new com.unity3d.mediation.LevelPlayInitRequest.Builder(levelPlayAppKey).build(),
+                new com.unity3d.mediation.LevelPlayInitListener() {
+                    @Override
+                    public void onInitSuccess(com.unity3d.mediation.LevelPlayConfiguration c) {
+                        runOnUiThread(() -> { levelPlayReady = true; createRewardedAd(); loadRewardedAd(defaultPlacementId); });
+                    }
 
-            UnityAds.initialize(getApplicationContext(), unityGameId, testMode, new IUnityAdsInitializationListener() {
-                @Override
-                public void onInitializationComplete() {
-                    loadRewardedAd(defaultPlacementId);
-                }
-
-                @Override
-                public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
-                    unityInitStarted = false;
-                    emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs("INIT " + error.name() + " - " + message) + ");");
-                    pendingShowPlacement = null;
-                }
-            });
+                    @Override
+                    public void onInitFailed(com.unity3d.mediation.LevelPlayInitError error) {
+                        runOnUiThread(() -> { unityInitStarted = false; adFailed("INIT " + error.getErrorMessage()); });
+                    }
+                });
         } catch (Throwable t) {
             unityInitStarted = false;
-            emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs("Unity SDK init error: " + t.getMessage()) + ");");
+            adFailed("INIT " + t.getMessage());
         }
     }
 
-    private void loadRewardedAd(String placementId) {
-        try {
-            final String pid = sanitizePlacement(placementId);
-            if (!UnityAds.isInitialized() || isRewardedLoading) return;
-            isRewardedLoading = true;
-            isRewardedLoaded = false;
-
-            UnityAds.load(pid, new IUnityAdsLoadListener() {
-                @Override
-                public void onUnityAdsAdLoaded(String id) {
+    private void createRewardedAd() {
+        rewardedAd = new com.unity3d.mediation.rewarded.LevelPlayRewardedAd(levelPlayAdUnitId);
+        rewardedAd.setListener(new com.unity3d.mediation.rewarded.LevelPlayRewardedAdListener() {
+            @Override
+            public void onAdLoaded(com.unity3d.mediation.LevelPlayAdInfo info) {
+                runOnUiThread(() -> {
                     isRewardedLoading = false;
                     isRewardedLoaded = true;
                     loadRetries = 0;
                     if (pendingShowPlacement != null) {
-                        String toShow = pendingShowPlacement;
                         pendingShowPlacement = null;
-                        showRewardedAdNow(toShow);
+                        showRewardedAdNow(null);
                     }
-                }
+                });
+            }
 
-                @Override
-                public void onUnityAdsFailedToLoad(String id, UnityAds.UnityAdsLoadError error, String message) {
+            @Override
+            public void onAdLoadFailed(com.unity3d.mediation.LevelPlayAdError error) {
+                runOnUiThread(() -> {
                     isRewardedLoading = false;
                     isRewardedLoaded = false;
-                    android.util.Log.e("UnityAds", "Load failed: " + id + " " + error.name() + " " + message);
                     if (loadRetries < 2) {
                         loadRetries++;
-                        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> loadRewardedAd(pid), 4000);
+                        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> loadRewardedAd(null), 4000);
                         return;
                     }
                     loadRetries = 0;
-                    pendingShowPlacement = null;
-                    emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs("LOAD " + error.name() + " - " + message) + ");");
-                }
-            });
-        } catch (Throwable t) {
-            isRewardedLoading = false;
-            isRewardedLoaded = false;
-            pendingShowPlacement = null;
-            emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs("Unity load error: " + t.getMessage()) + ");");
-        }
+                    adFailed("LOAD " + error.getErrorCode() + " - " + error.getErrorMessage());
+                });
+            }
+
+            @Override
+            public void onAdDisplayed(com.unity3d.mediation.LevelPlayAdInfo info) {
+                emitJs("window.onUnityAdStarted && window.onUnityAdStarted();");
+            }
+
+            @Override
+            public void onAdRewarded(com.unity3d.mediation.rewarded.LevelPlayReward reward, com.unity3d.mediation.LevelPlayAdInfo info) {
+                runOnUiThread(() -> {
+                    if (rewardGiven) return;
+                    rewardGiven = true;
+                    emitJs("window.onUnityAdRewarded && window.onUnityAdRewarded();");
+                });
+            }
+
+            @Override
+            public void onAdDisplayFailed(com.unity3d.mediation.LevelPlayAdError error, com.unity3d.mediation.LevelPlayAdInfo info) {
+                runOnUiThread(() -> { adFailed("SHOW " + error.getErrorMessage()); loadRewardedAd(null); });
+            }
+
+            @Override
+            public void onAdClosed(com.unity3d.mediation.LevelPlayAdInfo info) {
+                // রিওয়ার্ড callback কখনো close-এর পরে আসে, তাই একটু অপেক্ষা
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    if (!rewardGiven) emitJs("window.onUnityAdSkipped && window.onUnityAdSkipped();");
+                    loadRewardedAd(null);
+                }, 1500);
+            }
+
+            @Override
+            public void onAdClicked(com.unity3d.mediation.LevelPlayAdInfo info) {}
+
+            @Override
+            public void onAdInfoChanged(com.unity3d.mediation.LevelPlayAdInfo info) {}
+        });
+    }
+
+    private void loadRewardedAd(String placementId) {
+        if (!levelPlayReady || rewardedAd == null || isRewardedLoading || isRewardedLoaded) return;
+        isRewardedLoading = true;
+        rewardedAd.loadAd();
     }
 
     private void requestShowRewardedAd(String placementId) {
-        final String pid = sanitizePlacement(placementId);
         runOnUiThread(() -> {
-            try {
-                if (!UnityAds.isInitialized()) {
-                    pendingShowPlacement = pid;
-                    initUnityAdsOnce(unityGameId, testMode);
-                    return;
-                }
-                if (isRewardedLoaded) {
-                    showRewardedAdNow(pid);
-                } else {
-                    pendingShowPlacement = pid;
-                    loadRewardedAd(pid);
-                }
-            } catch (Throwable t) {
-                emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs("Unity show request error: " + t.getMessage()) + ");");
+            if (levelPlayAppKey.isEmpty() || levelPlayAdUnitId.isEmpty()) {
+                adFailed("LevelPlay App Key / Ad Unit ID সেট করা নেই");
+            } else if (levelPlayReady && rewardedAd.isAdReady()) {
+                showRewardedAdNow(null);
+            } else {
+                pendingShowPlacement = "rewarded";
+                isRewardedLoaded = false;
+                if (levelPlayReady) loadRewardedAd(null); else initUnityAdsOnce(unityGameId, testMode);
             }
         });
     }
 
     private void showRewardedAdNow(String pid) {
         isRewardedLoaded = false;
-        runOnUiThread(() -> {
-            try {
-                UnityAds.show(MainActivity.this, pid, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
-                    @Override
-                    public void onUnityAdsShowFailure(String id, UnityAds.UnityAdsShowError error, String message) {
-                        emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs(message) + ");");
-                        loadRewardedAd(pid);
-                    }
-
-                    @Override
-                    public void onUnityAdsShowStart(String id) {
-                        emitJs("window.onUnityAdStarted && window.onUnityAdStarted();");
-                    }
-
-                    @Override
-                    public void onUnityAdsShowClick(String id) {}
-
-                    @Override
-                    public void onUnityAdsShowComplete(String id, UnityAds.UnityAdsShowCompletionState state) {
-                        if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
-                            emitJs("window.onUnityAdRewarded && window.onUnityAdRewarded();");
-                        } else {
-                            emitJs("window.onUnityAdSkipped && window.onUnityAdSkipped();");
-                        }
-                        loadRewardedAd(pid);
-                    }
-                });
-            } catch (Throwable t) {
-                emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs("Unity show error: " + t.getMessage()) + ");");
-            }
-        });
+        rewardGiven = false;
+        try {
+            rewardedAd.showAd(this);
+        } catch (Throwable t) {
+            adFailed("SHOW " + t.getMessage());
+        }
     }
 
     @Override
@@ -385,6 +389,16 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void initialize(String gameId, boolean isTest) {
             runOnUiThread(() -> initUnityAdsOnce(gameId, isTest));
+        }
+
+        @JavascriptInterface
+        public void setLevelPlay(String appKey, String adUnitId) {
+            runOnUiThread(() -> {
+                if (unityInitStarted) return;
+                if (appKey != null && !appKey.trim().isEmpty()) levelPlayAppKey = appKey.trim();
+                if (adUnitId != null && !adUnitId.trim().isEmpty()) levelPlayAdUnitId = adUnitId.trim();
+                initUnityAdsOnce(unityGameId, testMode);
+            });
         }
 
         @JavascriptInterface
