@@ -1026,6 +1026,13 @@
         </div>
     </div>
 
+    <div id="diSplash"><img src="app_icon.png" alt=""></div>
+    <style>
+        #diSplash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#1D72E8;animation:diOut .35s ease 1.15s forwards}
+        #diSplash img{width:148px;height:148px;border-radius:34px;box-shadow:0 18px 50px rgba(0,0,0,.28);animation:diIcon 1.45s ease both}
+        @keyframes diIcon{0%{transform:scale(.4);opacity:0}35%{transform:scale(1.08);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(3.2);opacity:0}}
+        @keyframes diOut{to{opacity:0;visibility:hidden}}
+    </style>
     <div id="loader">
         <div class="logo-wrap">
             <div class="loader-logo"><span class="app-logo-bg"></span></div>

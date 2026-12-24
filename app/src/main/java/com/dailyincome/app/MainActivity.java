@@ -139,6 +139,11 @@ public class MainActivity extends AppCompatActivity {
             final boolean assetLoaderReady = useAssetLoader;
             webView.setWebViewClient(new WebViewClient() {
                 @Override
+                public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                    return cachedStatic(request);
+                }
+
+                @Override
                 public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                     if (assetLoaderReady && assetLoader != null && request != null && request.getUrl() != null) {
                         try {
@@ -356,6 +361,48 @@ public class MainActivity extends AppCompatActivity {
             rewardedAd.showAd(this);
         } catch (Throwable t) {
             adFailed("SHOW " + t.getMessage());
+        }
+    }
+
+    // লাইব্রেরি ও ফন্ট একবার ডাউনলোড হলে ফোন থেকেই লোড হয় (৭ দিন পর রিফ্রেশ)
+    private android.webkit.WebResourceResponse cachedStatic(WebResourceRequest req) {
+        try {
+            android.net.Uri u = req.getUrl();
+            String url = u.toString(), host = String.valueOf(u.getHost());
+            boolean lib = (host.equals("www.gstatic.com") && url.contains("/firebasejs/"))
+                    || host.equals("cdn.tailwindcss.com") || host.equals("cdnjs.cloudflare.com")
+                    || host.equals("cdn.jsdelivr.net") || host.equals("fonts.gstatic.com");
+            if (!lib || !"GET".equals(req.getMethod())) return null;
+            String path = String.valueOf(u.getPath());
+            String mime = host.equals("cdn.tailwindcss.com") || path.endsWith(".js") ? "application/javascript"
+                    : path.endsWith(".css") ? "text/css" : path.endsWith(".woff2") ? "font/woff2"
+                    : path.endsWith(".woff") ? "font/woff" : path.endsWith(".ttf") ? "font/ttf" : null;
+            if (mime == null) return null;
+            java.io.File f = new java.io.File(getFilesDir(), "lib_" + java.util.UUID.nameUUIDFromBytes(url.getBytes("UTF-8")));
+            if (!f.exists() || System.currentTimeMillis() - f.lastModified() > 7L * 86400000L) {
+                try {
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                    c.setConnectTimeout(8000);
+                    c.setReadTimeout(15000);
+                    c.setRequestProperty("User-Agent", req.getRequestHeaders().get("User-Agent"));
+                    if (c.getResponseCode() == 200) {
+                        java.io.File tmp = java.io.File.createTempFile("dl", null, getCacheDir());
+                        try (java.io.InputStream in = c.getInputStream(); java.io.OutputStream out = new java.io.FileOutputStream(tmp)) {
+                            byte[] buf = new byte[16384];
+                            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+                        }
+                        tmp.renameTo(f);
+                    }
+                } catch (java.io.IOException ignored) {}
+            }
+            if (!f.exists()) return null;
+            android.webkit.WebResourceResponse res = new android.webkit.WebResourceResponse(mime, "UTF-8", new java.io.FileInputStream(f));
+            java.util.Map<String, String> h = new java.util.HashMap<>();
+            h.put("Access-Control-Allow-Origin", "*");
+            res.setResponseHeaders(h);
+            return res;
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
