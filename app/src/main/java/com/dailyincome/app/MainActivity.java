@@ -90,6 +90,8 @@ public class MainActivity extends AppCompatActivity {
 
         try {
             NotificationHelper.ensureChannel(this);
+            NotificationJob.appAlive = true;
+            NotificationJob.schedule(getApplicationContext());
         } catch (Throwable ignored) {}
 
         // Request POST_NOTIFICATIONS safely after view is attached (Android 13+)
@@ -139,11 +141,6 @@ public class MainActivity extends AppCompatActivity {
             final boolean assetLoaderReady = useAssetLoader;
             webView.setWebViewClient(new WebViewClient() {
                 @Override
-                public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                    return cachedStatic(request);
-                }
-
-                @Override
                 public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                     if (assetLoaderReady && assetLoader != null && request != null && request.getUrl() != null) {
                         try {
@@ -152,7 +149,7 @@ public class MainActivity extends AppCompatActivity {
                             return null;
                         }
                     }
-                    return null;
+                    return cachedStatic(request);
                 }
 
                 @Override
@@ -404,6 +401,12 @@ public class MainActivity extends AppCompatActivity {
         } catch (Throwable ignored) {
             return null;
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        NotificationJob.appAlive = false;
+        super.onDestroy();
     }
 
     @Override

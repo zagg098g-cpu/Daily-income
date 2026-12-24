@@ -26,10 +26,10 @@
         ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
         ".write": "(auth != null && root.child('admins').child(auth.uid).val() === true) || (auth != null && auth.uid === $uid && newData.exists())",
         "balance": {
-          ".validate": "newData.isNumber() && newData.val() >= 0"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && ((auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() <= (data.isNumber() ? data.val() : 0) + (root.child('settings').child('maxCreditPerWrite').isNumber() ? root.child('settings').child('maxCreditPerWrite').val() : 1000))"
         },
         "totalEarned": {
-          ".validate": "newData.isNumber() && newData.val() >= 0"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && ((auth != null && root.child('admins').child(auth.uid).val() === true) || newData.val() <= (data.isNumber() ? data.val() : 0) + (root.child('settings').child('maxCreditPerWrite').isNumber() ? root.child('settings').child('maxCreditPerWrite').val() : 1000))"
         },
         "dailyEarned": {
           "$dateKey": {
@@ -87,7 +87,7 @@
       }
     },
     "notifications": {
-      ".read": "auth != null",
+      ".read": true,
       ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
     },
     "userMessages": {
