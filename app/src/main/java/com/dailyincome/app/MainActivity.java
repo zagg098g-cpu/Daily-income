@@ -320,7 +320,7 @@ public class MainActivity extends AppCompatActivity {
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
                     if (!rewardGiven) emitJs("window.onUnityAdSkipped && window.onUnityAdSkipped();");
                     loadRewardedAd(null);
-                }, 1500);
+                }, 5000);
             }
 
             @Override

@@ -1026,13 +1026,27 @@
         </div>
     </div>
 
-    <div id="diSplash"><img src="app_icon.png" alt=""></div>
+    <div id="diSplash"><img src="app_icon.png" alt=""><b>Daily Income</b><i></i></div>
     <style>
-        #diSplash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#1D72E8;animation:diOut .35s ease 1.15s forwards}
-        #diSplash img{width:148px;height:148px;border-radius:34px;box-shadow:0 18px 50px rgba(0,0,0,.28);animation:diIcon 1.45s ease both}
-        @keyframes diIcon{0%{transform:scale(.4);opacity:0}35%{transform:scale(1.08);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(3.2);opacity:0}}
-        @keyframes diOut{to{opacity:0;visibility:hidden}}
+        #diSplash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#1D87BE;transition:opacity .35s}
+        #diSplash img{width:150px;height:150px;border-radius:36px}
+        #diSplash b{color:#fff;font-size:24px}
+        #diSplash i{width:30px;height:30px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:diSpin .8s linear infinite}
+        @keyframes diSpin{to{transform:rotate(360deg)}}
     </style>
+    <script>
+        (function () {
+            var t0 = Date.now(), timer = setInterval(function () {
+                var l = document.getElementById('loader'), age = Date.now() - t0;
+                var ready = l && (getComputedStyle(l).display === 'none' || getComputedStyle(l).opacity === '0' || l.classList.contains('hidden'));
+                if ((ready && age > 700) || age > 7000) {
+                    clearInterval(timer);
+                    var d = document.getElementById('diSplash'); d.style.opacity = '0';
+                    setTimeout(function () { d.remove(); }, 400);
+                }
+            }, 150);
+        })();
+    </script>
     <div id="loader">
         <div class="logo-wrap">
             <div class="loader-logo"><span class="app-logo-bg"></span></div>
@@ -2119,7 +2133,7 @@
                         <i class="ph-duotone ph-file-text"></i> <span id="loanTabApplyText">লোন আবেদন</span>
                     </button>
                     <button type="button" class="loan-tab-btn" id="loanTabRepayBtn" onclick="switchLoanTab('repay')">
-                        <i class="ph-duotone ph-wallet"></i> <span id="loanTabRepayText">লোন পরিশোধ</span>
+                        <i class="ph-duotone ph-wallet"></i> <span id="loanTabRepayText">লোন হিস্ট্রি</span>
                     </button>
                 </div>
 
@@ -2634,7 +2648,7 @@
                 giftCodeEmpty: 'দয়া করে গিফট কোড লিখুন', giftCodeInvalid: 'গিফট কোডটি সঠিক নয় বা পাওয়া যায়নি',
                 giftCodeInactive: 'এই গিফট কোডটি বর্তমানে নিষ্ক্রিয় আছে', giftCodeFailed: 'গিফট কোড যাচাই করতে সমস্যা হয়েছে', txGiftCode: 'গিফট কোড',
                 verifyBannerText: 'ভেরিফাই করুন',
-                loanModalTitle: 'লোন', loanTabApplyText: 'লোন আবেদন', loanTabRepayText: 'লোন পরিশোধ',
+                loanModalTitle: 'লোন', loanTabApplyText: 'লোন আবেদন', loanTabRepayText: 'লোন হিস্ট্রি',
                 loanGuideTitle: 'কিভাবে লোন নিবেন (বিস্তারিত)', loanRangeText: '২০০ থেকে ৫০০০ টাকা পর্যন্ত লোন নেওয়া যাবে',
                 loanUserPhotoLabel: '১. নিজের ছবি (গ্যালারি থেকে দিন)',
                 loanNidPhotoLabel: '২. নিজের এনআইডি কার্ডের ছবি (সামনের ও পিছনের)',
@@ -2790,7 +2804,7 @@
                 giftCodeEmpty: 'Please enter a gift code', giftCodeInvalid: 'Invalid or unavailable gift code',
                 giftCodeInactive: 'This gift code is currently inactive', giftCodeFailed: 'Failed to redeem gift code', txGiftCode: 'Gift Code',
                 verifyBannerText: 'Verify Now',
-                loanModalTitle: 'Loan', loanTabApplyText: 'Loan Apply', loanTabRepayText: 'Loan Repay',
+                loanModalTitle: 'Loan', loanTabApplyText: 'Loan Apply', loanTabRepayText: 'Loan History',
                 loanGuideTitle: 'How to Apply for a Loan (Details)', loanRangeText: 'Loans available from ৳200 to ৳5,000',
                 loanUserPhotoLabel: '1. Your Photo (Select from Gallery)',
                 loanNidPhotoLabel: '2. Your NID Card Photos (Front & Back)',
@@ -3743,6 +3757,7 @@
             const done = u.lastAdDate === getBDDate() ? n(u.todayAds) : 0;
             const per = a.perAdEarning || a.adReward || a.adEarning;
             const K = [
+              [/^\s*(hi|hello|hey|হাই|হ্যালো|আসসালামু|salam)|nice to meet|কেমন আছ/, 'ওয়ালাইকুম আসসালাম / হ্যালো! কী জানতে চান?', 'Hello, nice to meet you! What would you like to know?'],
               [/balance|ব্যালেন্স|টাকা কত/, `আপনার ব্যালেন্স ৳${n(u.balance).toFixed(2)}, মোট আয় ৳${n(u.totalEarned).toFixed(2)}।`, `Your balance is ৳${n(u.balance).toFixed(2)}, total earned ৳${n(u.totalEarned).toFixed(2)}.`],
               [/withdraw|উইথড্র|টাকা তুল|উত্তোলন/, 'ওয়ালেটের উইথড্র অপশনে পদ্ধতি, নম্বর ও পরিমাণ দিন। অ্যাডমিন যাচাই করে অনুমোদন করবেন; স্ট্যাটাস হিস্ট্রিতে দেখবেন।', 'Open Withdraw in the wallet, choose a method, enter number and amount. An admin reviews it; check status in history.'],
               [/deposit|ডিপোজিট|জমা/, 'ডিপোজিট অপশনে পদ্ধতি বেছে টাকা পাঠান, তারপর ট্রানজেকশন তথ্য সাবমিট করুন। অ্যাডমিন যাচাই করবেন।', 'In Deposit, choose a method, send the money, then submit the transaction details for admin review.'],
@@ -3760,7 +3775,7 @@
             ];
             const hit = K.find(k => k[0].test(s));
             if (hit) return en ? hit[2] : hit[1];
-            return en ? 'I can help with balance, ads, withdraw, deposit, loan, referral, tasks, gift code and shop. Your message is saved for the admin too.' : 'ব্যালেন্স, বিজ্ঞাপন, উইথড্র, ডিপোজিট, লোন, রেফার, টাস্ক, গিফট কোড ও শপ নিয়ে সাহায্য করতে পারি। আপনার মেসেজ অ্যাডমিনের জন্যও সেভ হয়েছে।';
+            return en ? 'I could not work out an answer to that. Your message is saved for the admin.' : 'এই প্রশ্নের উত্তর এখন দিতে পারছি না। আপনার মেসেজ অ্যাডমিনের জন্য সেভ হয়েছে।';
         }
         function supportAiReplyFromAdmin(userText) {
             const uq = _supNorm(userText);
@@ -3968,10 +3983,10 @@
                 if (text && appSettings.aiSupportEnabled !== false && appSettings.aiEnabled !== false) {
                     // ক্রম: অ্যাডমিনের সেভ করা উত্তর → AI সার্ভার (থাকলে) → অ্যাপের বিল্ট-ইন সহকারী
                     let aiText = supportAiReplyFromAdmin(text), source = 'admin_templates';
-                    if (!aiText && window.DI_API_BASE && window.diAskAiSupport) {
+                    if (!aiText && window.diAskFirebaseAi) {
                         try {
-                            const r = await Promise.race([window.diAskAiSupport(text, []), new Promise(res => setTimeout(() => res(null), 8000))]);
-                            aiText = r && (r.reply || r.text); source = 'server_ai';
+                            const r = await Promise.race([window.diAskFirebaseAi(text), new Promise(res => setTimeout(() => res(null), 15000))]);
+                            aiText = r; source = 'firebase_ai';
                         } catch (e3) {}
                     }
                     if (!aiText) { aiText = diLocalAnswer(text); source = 'app_assistant'; }
@@ -4696,7 +4711,7 @@
             _locks.bannerDismiss = true;
             try {
                 const uid = String(currentUser.uid); let ok = false;
-                await db.ref('users/' + uid).transaction(u => {
+                await diSafeCredit(uid, u => {
                     const bal = parseFloat(u?.balance || 0) || 0;
                     if (!u || bal < cost) return;
                     u.balance = parseFloat((bal - cost).toFixed(4));
@@ -4922,12 +4937,12 @@
                             attachIndexedFallbackListener(db.ref('deposits'), 'userId', uid, 35, arr => { window._deposits = arr.map(d => ({ ...d, _d: true })).sort((a, b) => (b.requestedAt || 0) - (a.requestedAt || 0)); renderWalletTab(); mergeUserMessages(); scheduleRender('tx', renderTransactions); }, 35);
                             attachRefListener(db.ref('users/' + uid + '/loanStatus'), 'value', snap => { userLoanStatus = snap.val() || null; renderLoanStatusUI(); });
                             // Indexed-only loan query; fallback skips dumping 80 full-video records on boot since users/{uid}/loanStatus handles status
-                            attachIndexedFallbackListener(db.ref('loanRequests'), 'userId', uid, 5, arr => {
+                            attachIndexedFallbackListener(db.ref('loanRequests'), 'userId', uid, 50, arr => {
                                 userLoanRequests = arr.sort((a, b) => (b.submittedAt || b.timestamp || 0) - (a.submittedAt || a.timestamp || 0));
                                 renderLoanStatusUI();
                             }, 0);
                             attachRefListener(db.ref('users/' + uid + '/loanRepayStatus'), 'value', snap => { userLoanRepayStatus = snap.val() || null; renderLoanRepayStatusUI(); mergeUserMessages(); });
-                            attachIndexedFallbackListener(db.ref('loanRepayments'), 'userId', uid, 10, arr => {
+                            attachIndexedFallbackListener(db.ref('loanRepayments'), 'userId', uid, 50, arr => {
                                 userLoanRepayments = arr.sort((a, b) => (b.submittedAt || b.requestedAt || b.timestamp || 0) - (a.submittedAt || a.requestedAt || a.timestamp || 0));
                                 renderLoanRepayStatusUI();
                                 mergeUserMessages();
@@ -6025,7 +6040,7 @@
                 if (!uid) return;
                 const tsk = tasks.find(x => x.id === id); if (!tsk) return;
                 const r = parseFloat(tsk.reward || 0) || 0; let done = false;
-                const txRes = await db.ref('users/' + uid).transaction(u => {
+                const txRes = await diSafeCredit(uid, u => {
                     if (!u) return u;
                     u.completedTasks = u.completedTasks || {};
                     if (u.completedTasks[id]) return;
@@ -6046,7 +6061,7 @@
                     showToast(`+৳${formatMoney(r)}!`, 'success');
                 }
             } catch (e) {
-                showToast(t('regFailed'), 'danger');
+                showToast((appLanguage === 'en' ? 'Reward not added' : 'টাকা যোগ করা যায়নি') + ' [' + (e.code || e.message) + ']', 'danger');
             } finally {
                 _locks['task_' + id] = false;
                 renderTasks();
@@ -6101,6 +6116,13 @@
             return (isFinite(r) && r > 0) ? r : 122;
         }
         function isUsdMethod(m) {
+            if (appSettings && appSettings.currency === 'USD' && m && typeof m === 'object') return true;
+            return isNativeUsdMethod(m);
+        }
+        function diLimit(v, m) {
+            return (v !== null && appSettings.currency === 'USD' && !isNativeUsdMethod(m)) ? parseFloat((v / getUsdRate()).toFixed(2)) : v;
+        }
+        function isNativeUsdMethod(m) {
             if (!m || typeof m !== 'object') return false;
             const cur = String(m.currency || m.unit || '').trim().toUpperCase();
             if (cur === 'USD' || cur === '$' || m.isUsd === true || m.isDollar === true) return true;
@@ -6119,16 +6141,16 @@
             const usd = isUsdMethod(m);
             const rawMin = usd ? (m?.minDepositUsd ?? m?.minUsd ?? m?.minDeposit) : m?.minDeposit;
             const rawMax = usd ? (m?.maxDepositUsd ?? m?.maxUsd ?? m?.maxDeposit) : m?.maxDeposit;
-            const minAmt = parseFloat(rawMin !== undefined && rawMin !== null && rawMin !== '' ? rawMin : (usd ? 1 : 10)) || (usd ? 1 : 10);
-            const maxAmt = (rawMax !== undefined && rawMax !== null && rawMax !== '') ? (parseFloat(rawMax) || null) : null;
+            const minAmt = diLimit(parseFloat(rawMin !== undefined && rawMin !== null && rawMin !== '' ? rawMin : (usd ? 1 : 10)) || (usd ? 1 : 10), m);
+            const maxAmt = diLimit((rawMax !== undefined && rawMax !== null && rawMax !== '') ? (parseFloat(rawMax) || null) : null, m);
             return { usd, minAmt, maxAmt, sym: usd ? '$' : '৳' };
         }
         function resolveWithdrawLimits(m) {
             const usd = isUsdMethod(m);
             const rawMin = usd ? (m?.minWithdrawUsd ?? m?.minUsd ?? m?.minWithdraw) : m?.minWithdraw;
             const rawMax = usd ? (m?.maxWithdrawUsd ?? m?.maxUsd ?? m?.maxWithdraw) : m?.maxWithdraw;
-            const minAmt = parseFloat(rawMin !== undefined && rawMin !== null && rawMin !== '' ? rawMin : (usd ? 1 : 5)) || (usd ? 1 : 5);
-            const maxAmt = (rawMax !== undefined && rawMax !== null && rawMax !== '') ? (parseFloat(rawMax) || null) : null;
+            const minAmt = diLimit(parseFloat(rawMin !== undefined && rawMin !== null && rawMin !== '' ? rawMin : (usd ? 1 : 5)) || (usd ? 1 : 5), m);
+            const maxAmt = diLimit((rawMax !== undefined && rawMax !== null && rawMax !== '') ? (parseFloat(rawMax) || null) : null, m);
             return { usd, minAmt, maxAmt, sym: usd ? '$' : '৳' };
         }
         function buildSettingsMethodFallbacks() {
@@ -6328,7 +6350,7 @@
                 await db.ref('transactions/' + uid).push(txPayload);
                 showToast(t('depositSent'), 'success');
                 $('depositSender').value = ''; $('depositAmount').value = ''; $('depositTrxId').value = ''; $('depositScreenshotInput').value = ''; $('depositSSPreview').style.display = 'none'; $('depositSSCard')?.classList.remove('selected'); if ($('depositSSMeta')) $('depositSSMeta').textContent = 'PNG / JPG'; updateDepositConversion(); closeDepositModal();
-            } catch (e) { showToast(t('regFailed'), 'danger'); } finally { _locks.deposit = false; $('submitDepositBtn').disabled = false; }
+            } catch (e) { showToast((appLanguage === 'en' ? 'Reward not added' : 'টাকা যোগ করা যায়নি') + ' [' + (e.code || e.message) + ']', 'danger'); } finally { _locks.deposit = false; $('submitDepositBtn').disabled = false; }
         }
         async function submitWithdraw() {
             if (_locks.withdraw) return;
@@ -6465,6 +6487,29 @@
                 showToast(appLanguage === 'en' ? 'Unable to launch Unity Ad. Please try again.' : 'Unity অ্যাড চালু করা যায়নি। একটু পর আবার চেষ্টা করুন।', 'warn');
             }
         }
+        async function diSafeCredit(uid, mutate) {
+            let last;
+            for (let i = 0; i < 3; i++) {
+                try {
+                    const ref = db.ref('users/' + uid), cur = (await ref.once('value')).val();
+                    if (!cur) return { committed: false };
+                    const before = JSON.parse(JSON.stringify(cur)), next = mutate(cur);
+                    if (next === undefined) return { committed: false };
+                    const upd = {};
+                    Object.keys(next).forEach(k => {
+                        if (JSON.stringify(next[k]) === JSON.stringify(before[k])) return;
+                        upd[k] = ((k === 'balance' || k === 'totalEarned') && typeof before[k] === 'number')
+                            ? firebase.database.ServerValue.increment(parseFloat((next[k] - before[k]).toFixed(4))) : next[k];
+                    });
+                    await ref.update(upd);
+                    return { committed: true };
+                } catch (e) {
+                    last = e;
+                    await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+                }
+            }
+            throw last;
+        }
         async function creditAdEarning() {
             if (_locks.ad) return;
             _locks.ad = true;
@@ -6475,7 +6520,7 @@
                 if (!uid) return;
                 const earn = parseFloat(appSettings.perAdEarning || appSettings.adReward || appSettings.adEarning || 0.5) || 0, today = getBDDate(), lim = Math.max(1, parseInt(appSettings.dailyLimit || 10) || 10);
                 let credited = false, newTodayAds = 0;
-                const txRes = await db.ref('users/' + uid).transaction(u => {
+                const txRes = await diSafeCredit(uid, u => {
                     if (!u) return u;
                     const n = u.lastAdDate === today ? (parseInt(u.todayAds || 0) || 0) : 0;
                     if (n >= lim) return;
@@ -6495,7 +6540,7 @@
                     showToast(`+৳${formatMoney(earn)}!`, 'success');
                 }
             } catch (e) {
-                showToast(t('regFailed'), 'danger');
+                showToast((appLanguage === 'en' ? 'Reward not added' : 'টাকা যোগ করা যায়নি') + ' [' + (e.code || e.message) + ']', 'danger');
             } finally {
                 _adWatching = false;
                 _locks.ad = false;
@@ -7285,7 +7330,35 @@
             if (!isApply) {
                 renderLoanRepayMethods();
                 renderLoanRepayStatusUI();
+                renderLoanHistory();
             }
+        }
+        function renderLoanHistory() {
+            const panel = $('loanRepayPanel'); if (!panel) return;
+            const en = appLanguage === 'en';
+            if (!$('loanRepayFormWrap')) {
+                const wrap = document.createElement('div'); wrap.id = 'loanRepayFormWrap'; wrap.style.display = 'none';
+                while (panel.firstChild) wrap.appendChild(panel.firstChild);
+                const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'loanRepayToggle';
+                btn.style.cssText = 'width:100%;padding:14px;margin:4px 0 12px;border:0;border-radius:14px;background:linear-gradient(135deg,#2AABEE,#1D72E8);color:#fff;font-weight:700;font-size:15px;';
+                btn.onclick = () => { wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none'; };
+                const box = document.createElement('div'); box.id = 'loanHistoryBox';
+                panel.append(btn, wrap, box);
+            }
+            $('loanRepayToggle').textContent = en ? 'Repay Loan' : 'লোন পরিশোধ';
+            const ok = x => ['approved', 'paid', 'repaid', 'completed'].includes(String(x.status || '').toLowerCase());
+            const money = v => '৳' + (parseFloat(v) || 0).toFixed(2);
+            const loans = userLoanRequests || [], reps = userLoanRepayments || [];
+            const taken = loans.filter(ok), total = taken.reduce((a, x) => a + (parseFloat(x.amount) || 0), 0);
+            const paid = reps.filter(ok).reduce((a, x) => a + (parseFloat(x.amount) || 0), 0);
+            const cell = (l, v) => `<div style="background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:12px;"><div style="font-size:11.5px;color:#64748B;">${l}</div><div style="font-size:17px;font-weight:700;color:#0F172A;">${v}</div></div>`;
+            const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+            const row = (type, x) => `<div style="display:flex;justify-content:space-between;gap:8px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:11px;margin-top:8px;"><div><b>${type}</b><div style="font-size:11.5px;color:#64748B;">${new Date(x.submittedAt || x.requestedAt || x.timestamp || Date.now()).toLocaleDateString(en ? 'en-GB' : 'bn-BD')} • ${esc(x.status || 'pending')}</div></div><b>${money(x.amount)}</b></div>`;
+            $('loanHistoryBox').innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+                ${cell(en ? 'Loans taken' : 'লোন নেওয়া হয়েছে', taken.length)}${cell(en ? 'Total loan' : 'মোট লোন', money(total))}
+                ${cell(en ? 'Repaid' : 'পরিশোধ করা হয়েছে', money(paid))}${cell(en ? 'Due' : 'বাকি আছে', money(Math.max(0, total - paid)))}</div>`
+                + loans.map(x => row(en ? 'Loan' : 'লোন', x)).join('') + reps.map(x => row(en ? 'Repayment' : 'পরিশোধ', x)).join('')
+                + (loans.length || reps.length ? '' : `<p style="text-align:center;color:#64748B;">${en ? 'No history yet' : 'এখনো কোনো হিস্ট্রি নেই'}</p>`);
         }
         function previewLoanImage(event, previewId, cardId, metaId) {
             const file = event.target.files[0], prev = $(previewId), card = cardId ? $(cardId) : null, meta = metaId ? $(metaId) : null;
@@ -7398,7 +7471,7 @@
             const fatherFrontFile = $('loanFatherNidFrontInput')?.files[0];
             const fatherBackFile = $('loanFatherNidBackInput')?.files[0];
             const videoFile = $('loanVideoInput')?.files[0];
-            const amt = parseFloat($('loanAmountInput')?.value || 0);
+            const amt = parseFloat((parseFloat($('loanAmountInput')?.value || 0) * (appSettings.currency === 'USD' ? getUsdRate() : 1)).toFixed(2));
             const phone = ($('loanPhoneInput')?.value || '').trim();
             const maxMb = getLoanVideoMaxMb();
 
@@ -10354,5 +10427,58 @@
 })();
 </script>
 
+<script>
+// Firebase AI Logic (Gemini): নিজের সার্ভার বা অ্যাপে গোপন key লাগে না। Console-এ চালু না থাকলে বিল্ট-ইন সহকারী উত্তর দেয়।
+let _diModel = null;
+window.diAskFirebaseAi = async function (question) {
+    try {
+        if (!_diModel) {
+            const base = 'https://www.gstatic.com/firebasejs/12.5.0/';
+            const [core, ai] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-ai.js')]);
+            const app = core.initializeApp(firebaseConfig, 'diAi');
+            const notes = (_supportAdminTemplates || []).slice(0, 40).map(x => JSON.stringify(x)).join('\n').slice(0, 4000);
+            _diModel = ai.getGenerativeModel(ai.getAI(app, { backend: new ai.GoogleAIBackend() }), {
+                model: appSettings.aiModel || 'gemini-3.5-flash-lite',
+                systemInstruction: 'You are the support assistant of the Daily Income app. Answer greetings and general knowledge (science, farming and so on) and politely correct mistakes. Reply in the user\'s language. App features: rewarded ads, wallet, deposit, withdraw (admin approval), loan with history and repayment, referral, tasks, check-in, spin, gift code, shop. Never promise money or approval, and do not list features unless asked. Admin notes:\n' + notes
+            });
+        }
+        return (await _diModel.generateContent(question)).response.text();
+    } catch (e) { console.warn('AI', e); return null; }
+};
+// ভাঙা ছবি যেন লেআউট নষ্ট না করে
+document.addEventListener('error', e => { const el = e.target; if (el && el.tagName === 'IMG') el.style.visibility = 'hidden'; }, true);
+document.addEventListener('load', e => { const el = e.target; if (el && el.tagName === 'IMG') el.style.visibility = ''; }, true);
+</script>
+<script>
+(function () {
+    const usdOn = () => typeof appSettings !== 'undefined' && appSettings.currency === 'USD';
+    const bn = '০১২৩৪৫৬৭৮৯';
+    function conv(t) {
+        return t.replace(/\(৳\)/g, '($)').replace(/৳\s?(-?[0-9০-৯][0-9০-৯,]*(?:\.[0-9০-৯]+)?)/g, (m, n) => {
+            const v = parseFloat(n.replace(/[০-৯]/g, d => bn.indexOf(d)).replace(/,/g, '')) / getUsdRate();
+            return '$' + v.toFixed(Math.abs(v) < 1 && v !== 0 ? 4 : 2);
+        });
+    }
+    function fix(node) {
+        if (!node.parentElement || node.parentElement.closest('script,style,textarea,.usd-conv-preview')) return;
+        if (node.nodeValue !== node._diOut) node._diSrc = node.nodeValue;
+        const out = usdOn() ? conv(node._diSrc) : node._diSrc;
+        node._diOut = out;
+        if (node.nodeValue !== out) node.nodeValue = out;
+    }
+    function walk(root) {
+        if (root.nodeType === 3) return fix(root);
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let n; while ((n = w.nextNode())) fix(n);
+    }
+    new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? fix(m.target) : m.addedNodes.forEach(walk)))
+        .observe(document.body, { subtree: true, childList: true, characterData: true });
+    let last = '';
+    setInterval(() => {
+        const key = usdOn() ? 'USD' + getUsdRate() : 'BDT';
+        if (key !== last) { last = key; walk(document.body); }
+    }, 800);
+})();
+</script>
 </body>
 </html>
