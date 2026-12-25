@@ -1026,7 +1026,7 @@
         </div>
     </div>
 
-    <div id="diSplash"><div class="ring"><img src="app_icon.png" alt=""></div><b>Daily Income</b></div>
+    <div id="diSplash"><div class="ring"><u></u><img src="app_icon.png" alt=""></div><b>Daily Income</b></div>
     <style>
         #diSplash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1D87BE;transition:opacity .25s}
         #diSplash .ring{position:relative;width:118px;height:118px;display:flex;align-items:center;justify-content:center;animation:diHop 1s ease-in-out infinite}
@@ -1034,6 +1034,9 @@
         #diSplash img{position:relative;width:104px;height:104px;border-radius:50%}
         #diSplash b{color:#fff;font-size:17px}
         @keyframes diHop{50%{transform:translateY(-7px)}}
+        #diSplash u{position:absolute;width:210px;height:210px;left:-46px;top:-46px;border-radius:50%;pointer-events:none;background:conic-gradient(transparent 0 55%,red,orange,yellow,lime,cyan,blue,magenta,#fff);-webkit-mask:radial-gradient(closest-side,transparent 91%,#000 93%);animation:diComet 2s ease-in-out infinite}
+        @keyframes diComet{0%{transform:rotate(0);opacity:0}10%{opacity:1}55%{transform:rotate(360deg);opacity:1}70%,100%{transform:rotate(430deg);opacity:0}}
+        #diSplash ~ #loader{visibility:hidden}
         @keyframes diSpin{to{transform:rotate(360deg)}}
         .sidebar-lang-btn{color:#0f172a!important;border:1.5px solid #1e3a8a55!important;background:#eff6ff!important}
         .sidebar-lang-btn.active{background:#bfdbfe!important;border-color:#1e3a8a!important}
@@ -10510,7 +10513,7 @@ document.addEventListener('load', e => { const el = e.target; if (el && el.tagNa
     const save = a => { try { localStorage.setItem(key(), JSON.stringify(a)); } catch (e) { showToast(en() ? 'Storage full' : 'জায়গা নেই', 'danger'); } };
     const page = document.createElement('div');
     page.style.cssText = 'display:none;position:fixed;inset:0;z-index:100000;background:#fff;color:#0f172a;flex-direction:column;padding:14px;gap:10px';
-    page.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b id="nbTitle"></b><button id="nbClose" style="font-size:22px;border:0;background:none;color:#0f172a">✕</button></div><div id="nbList" style="max-height:28%;overflow:auto"></div><button id="nbNew"></button><input id="nbHead" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px"><textarea id="nbBody" style="flex:1;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;line-height:28px"></textarea><div style="display:flex;gap:8px"><button id="nbSave" style="flex:1;padding:12px;border:0;border-radius:10px;background:#1D72E8;color:#fff"></button><button id="nbDel" style="padding:12px;border:0;border-radius:10px;background:#fee2e2;color:#b91c1c"></button></div>';
+    page.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b id="nbTitle"></b><button id="nbClose" style="font-size:22px;border:0;background:none;color:#0f172a">✕</button></div><button id="nbNew" style="padding:10px;border:1.5px solid #1D72E8;border-radius:10px;background:#eff6ff;color:#1D72E8;font-weight:700"></button><input id="nbHead" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px"><textarea id="nbBody" style="flex:2;min-height:180px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;line-height:28px;background:repeating-linear-gradient(#fff 0 27px,#e2e8f0 27px 28px);background-attachment:local"></textarea><div style="display:flex;gap:8px"><button id="nbSave" style="flex:1;padding:12px;border:0;border-radius:10px;background:#1D72E8;color:#fff"></button></div><b id="nbHist"></b><div id="nbList" style="flex:1;min-height:90px;overflow:auto"></div>';
     document.body.appendChild(page);
     let cur = null;
     function draw() {
@@ -10519,7 +10522,7 @@ document.addEventListener('load', e => { const el = e.target; if (el && el.tagNa
     function edit(n) { cur = n ? n.id : null; el('nbHead').value = n ? n.h : ''; el('nbBody').value = n ? n.b : ''; }
     function open_() {
         el('nbTitle').textContent = en() ? 'Notebook' : 'নোটবুক'; el('nbNew').textContent = en() ? '+ New note' : '+ নতুন নোট';
-        el('nbSave').textContent = en() ? 'Save' : 'সেভ'; el('nbDel').textContent = en() ? 'Delete' : 'ডিলিট';
+        el('nbSave').textContent = en() ? 'Save' : 'সেভ'; el('nbHist').textContent = en() ? 'History' : 'হিস্ট্রি';
         el('nbHead').placeholder = en() ? 'Title' : 'শিরোনাম'; page.style.display = 'flex'; edit(null); draw();
     }
     el('nbClose').onclick = () => page.style.display = 'none';
@@ -10528,7 +10531,6 @@ document.addEventListener('load', e => { const el = e.target; if (el && el.tagNa
         const h = el('nbHead').value.trim(), b = el('nbBody').value; if (!h && !b.trim()) return;
         cur = cur || Date.now(); save([{ id: cur, h, b }, ...load().filter(x => x.id !== cur)]); draw(); showToast(en() ? 'Saved' : 'সেভ হয়েছে', 'success');
     };
-    el('nbDel').onclick = () => { if (cur) save(load().filter(x => x.id !== cur)); edit(null); draw(); };
     const origDh = openDailyHisabModal;
     openDailyHisabModal = function () {
         origDh.apply(this, arguments);
@@ -10536,7 +10538,7 @@ document.addEventListener('load', e => { const el = e.target; if (el && el.tagNa
         if (title && !el('nbOpen')) {
             const b = document.createElement('button'); b.id = 'nbOpen'; b.type = 'button';
             b.style.cssText = 'display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:12px;background:#1D72E8;color:#fff;font-weight:700';
-            b.onclick = open_; (title.parentElement || title).after(b);
+            b.onclick = open_; (document.querySelector('#dailyHisabModal .modal-body') || title.parentElement).appendChild(b);
         }
         if (el('nbOpen')) el('nbOpen').textContent = en() ? '📓 Open Notebook' : '📓 নোটবুক খুলুন';
     };
