@@ -4,5 +4,6 @@
         <item name="colorPrimary">@color/brand_primary</item>
         <item name="android:windowBackground">@drawable/di_window</item>
         <item name="android:statusBarColor">@color/brand_primary</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
     </style>
 </resources>

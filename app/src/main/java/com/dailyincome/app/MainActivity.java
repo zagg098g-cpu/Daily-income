@@ -73,6 +73,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             setContentView(R.layout.activity_main);
             webView = findViewById(R.id.webView);
+            webView.setBackgroundColor(android.graphics.Color.TRANSPARENT);
             // অ্যাপ খোলার সাথে সাথেই বিজ্ঞাপন প্রস্তুত করা শুরু
             initUnityAdsOnce(BuildConfig.UNITY_GAME_ID, false);
             // Android 15+ edge-to-edge: keep the UI clear of status bar, nav bar and keyboard
@@ -236,6 +237,42 @@ public class MainActivity extends AppCompatActivity {
     private boolean rewardGiven = false;
     private com.unity3d.mediation.rewarded.LevelPlayRewardedAd rewardedAd;
 
+    private com.unity3d.mediation.interstitial.LevelPlayInterstitialAd interstitialAd;
+    private String interstitialId = BuildConfig.LEVELPLAY_INTERSTITIAL_ID;
+    private long lastInterstitial = 0;
+
+    private void interstitial(boolean show) {
+        if (!levelPlayReady || interstitialId.isEmpty()) return;
+        try {
+            if (interstitialAd == null) {
+                interstitialAd = new com.unity3d.mediation.interstitial.LevelPlayInterstitialAd(interstitialId);
+                interstitialAd.setListener(new com.unity3d.mediation.interstitial.LevelPlayInterstitialAdListener() {
+                    @Override public void onAdLoaded(com.unity3d.mediation.LevelPlayAdInfo info) {}
+                    @Override public void onAdLoadFailed(com.unity3d.mediation.LevelPlayAdError error) {
+                        android.util.Log.w("Interstitial", error.getErrorMessage());
+                    }
+                    @Override public void onAdDisplayed(com.unity3d.mediation.LevelPlayAdInfo info) {}
+                    @Override public void onAdDisplayFailed(com.unity3d.mediation.LevelPlayAdError error, com.unity3d.mediation.LevelPlayAdInfo info) {
+                        interstitialAd.loadAd();
+                    }
+                    @Override public void onAdClicked(com.unity3d.mediation.LevelPlayAdInfo info) {}
+                    @Override public void onAdClosed(com.unity3d.mediation.LevelPlayAdInfo info) { interstitialAd.loadAd(); }
+                    @Override public void onAdInfoChanged(com.unity3d.mediation.LevelPlayAdInfo info) {}
+                });
+                interstitialAd.loadAd();
+                return;
+            }
+            if (!interstitialAd.isAdReady()) {
+                interstitialAd.loadAd();
+            } else if (show && System.currentTimeMillis() - lastInterstitial > 30000) {
+                lastInterstitial = System.currentTimeMillis();
+                interstitialAd.showAd(this);
+            }
+        } catch (Throwable t) {
+            android.util.Log.w("Interstitial", String.valueOf(t.getMessage()));
+        }
+    }
+
     private void adFailed(String reason) {
         pendingShowPlacement = null;
         emitJs("window.onUnityAdFailed && window.onUnityAdFailed(" + quoteJs(reason) + ");");
@@ -250,7 +287,7 @@ public class MainActivity extends AppCompatActivity {
                 new com.unity3d.mediation.LevelPlayInitListener() {
                     @Override
                     public void onInitSuccess(com.unity3d.mediation.LevelPlayConfiguration c) {
-                        runOnUiThread(() -> { levelPlayReady = true; createRewardedAd(); loadRewardedAd(defaultPlacementId); });
+                        runOnUiThread(() -> { levelPlayReady = true; interstitial(false); createRewardedAd(); loadRewardedAd(defaultPlacementId); });
                     }
 
                     @Override
@@ -457,6 +494,14 @@ public class MainActivity extends AppCompatActivity {
                 if (appKey != null && !appKey.trim().isEmpty()) levelPlayAppKey = appKey.trim();
                 if (adUnitId != null && !adUnitId.trim().isEmpty()) levelPlayAdUnitId = adUnitId.trim();
                 initUnityAdsOnce(unityGameId, testMode);
+            });
+        }
+
+        @JavascriptInterface
+        public void interstitial(String adUnitId, boolean show) {
+            runOnUiThread(() -> {
+                if (adUnitId != null && !adUnitId.trim().isEmpty()) interstitialId = adUnitId.trim();
+                MainActivity.this.interstitial(show);
             });
         }
 

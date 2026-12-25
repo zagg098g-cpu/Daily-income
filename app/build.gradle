@@ -27,6 +27,8 @@ android {
         buildConfigField 'boolean', 'UNITY_TEST_MODE', 'false'
         // LevelPlay dashboard থেকে (অথবা Firebase settings/levelPlayAppKey ও settings/levelPlayAdUnitId)
         buildConfigField 'String', 'LEVELPLAY_APP_KEY', '"2ae8a5f85"'
+        // Interstitial Ad Unit ID (LevelPlay) — অথবা Firebase settings/interstitialAdUnitId
+        buildConfigField 'String', 'LEVELPLAY_INTERSTITIAL_ID', '""'
         buildConfigField 'String', 'LEVELPLAY_AD_UNIT_ID', '"y25nqstcekui8y6a"'
     }
 
