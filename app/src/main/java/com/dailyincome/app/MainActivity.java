@@ -410,6 +410,18 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        NotificationJob.appAlive = true;
+    }
+
+    @Override
+    protected void onStop() {
+        NotificationJob.appAlive = false;
+        super.onStop();
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
         try {

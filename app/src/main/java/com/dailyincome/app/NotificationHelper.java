@@ -50,7 +50,7 @@ public class NotificationHelper {
 
             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (manager != null) {
-                manager.notify((int) (System.currentTimeMillis() & 0x7fffffff), builder.build());
+                manager.notify((title + message).hashCode(), builder.build());
             }
         } catch (Throwable ignored) {}
     }

@@ -1026,20 +1026,24 @@
         </div>
     </div>
 
-    <div id="diSplash"><img src="app_icon.png" alt=""><b>Daily Income</b><i></i></div>
+    <div id="diSplash"><div class="ring"><img src="app_icon.png" alt=""></div><b>Daily Income</b></div>
     <style>
-        #diSplash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#1D87BE;transition:opacity .35s}
-        #diSplash img{width:150px;height:150px;border-radius:36px}
-        #diSplash b{color:#fff;font-size:24px}
-        #diSplash i{width:30px;height:30px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:diSpin .8s linear infinite}
+        #diSplash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1D87BE;transition:opacity .25s}
+        #diSplash .ring{position:relative;width:118px;height:118px;display:flex;align-items:center;justify-content:center;animation:diHop 1s ease-in-out infinite}
+        #diSplash .ring:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red);animation:diSpin 1.2s linear infinite}
+        #diSplash img{position:relative;width:104px;height:104px;border-radius:50%}
+        #diSplash b{color:#fff;font-size:17px}
+        @keyframes diHop{50%{transform:translateY(-7px)}}
         @keyframes diSpin{to{transform:rotate(360deg)}}
+        .sidebar-lang-btn{color:#0f172a!important;border:1.5px solid #1e3a8a55!important;background:#eff6ff!important}
+        .sidebar-lang-btn.active{background:#bfdbfe!important;border-color:#1e3a8a!important}
     </style>
     <script>
         (function () {
             var t0 = Date.now(), timer = setInterval(function () {
                 var l = document.getElementById('loader'), age = Date.now() - t0;
                 var ready = l && (getComputedStyle(l).display === 'none' || getComputedStyle(l).opacity === '0' || l.classList.contains('hidden'));
-                if ((ready && age > 700) || age > 7000) {
+                if ((ready && age > 200) || age > 2000) {
                     clearInterval(timer);
                     var d = document.getElementById('diSplash'); d.style.opacity = '0';
                     setTimeout(function () { d.remove(); }, 400);
@@ -2871,7 +2875,7 @@
             }
         };
 
-        let appLanguage = localStorage.getItem('appLanguage') === 'en' ? 'en' : 'bn';
+        let appLanguage = localStorage.getItem('appLanguage') === 'bn' ? 'bn' : 'en';
         const $ = id => document.getElementById(id);
 
         function t(key) {
@@ -10362,11 +10366,7 @@
   window.__confirmLogoutYes = function(){
     window.__closeLogoutConfirm();
     if (typeof closeSidebar === 'function') closeSidebar();
-    if (typeof origExitAppNow === 'function') {
-      origExitAppNow();
-    } else if (typeof handleLogout === 'function') {
-      handleLogout();
-    }
+    handleLogout();
   };
   var origExitAppNow = window.exitAppNow;
   window.exitAppNow = function(){
@@ -10478,6 +10478,68 @@ document.addEventListener('load', e => { const el = e.target; if (el && el.tagNa
         const key = usdOn() ? 'USD' + getUsdRate() : 'BDT';
         if (key !== last) { last = key; walk(document.body); }
     }, 800);
+})();
+</script>
+<script>
+(function () {
+    const en = () => appLanguage === 'en';
+    const el = (id) => document.getElementById(id);
+    // লগ আউটের লেখা ভাষা অনুযায়ী
+    const pairs = [['লগ আউট', 'Log Out'], ['লগআউট', 'Logout']];
+    setInterval(() => {
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+        while ((n = w.nextNode())) pairs.forEach(p => {
+            const from = en() ? p[0] : p[1], to = en() ? p[1] : p[0];
+            if (n.nodeValue.trim() === from) n.nodeValue = n.nodeValue.replace(from, to);
+        });
+    }, 1000);
+    // রেফার হিস্ট্রি: ১০টির কম আসল রেফার থাকলে স্পষ্টভাবে চিহ্নিত নমুনা
+    const orig = renderReferHistoryLists;
+    renderReferHistoryLists = function () {
+        orig.apply(this, arguments);
+        const list = el('referHistoryAllList'); if (!list) return;
+        let box = el('diDemoRefs');
+        if (!box) { box = document.createElement('div'); box.id = 'diDemoRefs'; list.after(box); }
+        const real = (myReferralList || []).length;
+        box.innerHTML = real >= 10 ? '' : '<p style="font-size:12px;color:#64748B;text-align:center">' + (en() ? 'Sample only (not real referrals)' : 'শুধু নমুনা (আসল রেফার নয়)') + '</p>'
+            + Array.from({ length: 10 }, (_, i) => '<div class="tx-row" style="opacity:.55"><div class="info"><div class="t">' + (en() ? 'Demo user ' : 'ডেমো ইউজার ') + (i + 1) + '</div><div class="d">DEMO</div></div></div>').join('');
+    };
+    // নোটবুক (এই ফোনে সেভ থাকে)
+    const key = () => 'diNotebook_' + (currentUser ? currentUser.uid : 'x');
+    const load = () => { try { return JSON.parse(localStorage.getItem(key())) || []; } catch (e) { return []; } };
+    const save = a => { try { localStorage.setItem(key(), JSON.stringify(a)); } catch (e) { showToast(en() ? 'Storage full' : 'জায়গা নেই', 'danger'); } };
+    const page = document.createElement('div');
+    page.style.cssText = 'display:none;position:fixed;inset:0;z-index:100000;background:#fff;color:#0f172a;flex-direction:column;padding:14px;gap:10px';
+    page.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b id="nbTitle"></b><button id="nbClose" style="font-size:22px;border:0;background:none;color:#0f172a">✕</button></div><div id="nbList" style="max-height:28%;overflow:auto"></div><button id="nbNew"></button><input id="nbHead" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px"><textarea id="nbBody" style="flex:1;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;line-height:28px"></textarea><div style="display:flex;gap:8px"><button id="nbSave" style="flex:1;padding:12px;border:0;border-radius:10px;background:#1D72E8;color:#fff"></button><button id="nbDel" style="padding:12px;border:0;border-radius:10px;background:#fee2e2;color:#b91c1c"></button></div>';
+    document.body.appendChild(page);
+    let cur = null;
+    function draw() {
+        el('nbList').replaceChildren(...load().map(n => { const b = document.createElement('button'); b.textContent = n.h || n.b.slice(0, 30); b.style.cssText = 'display:block;width:100%;text-align:left;padding:9px;margin-bottom:5px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;color:#0f172a'; b.onclick = () => edit(n); return b; }));
+    }
+    function edit(n) { cur = n ? n.id : null; el('nbHead').value = n ? n.h : ''; el('nbBody').value = n ? n.b : ''; }
+    function open_() {
+        el('nbTitle').textContent = en() ? 'Notebook' : 'নোটবুক'; el('nbNew').textContent = en() ? '+ New note' : '+ নতুন নোট';
+        el('nbSave').textContent = en() ? 'Save' : 'সেভ'; el('nbDel').textContent = en() ? 'Delete' : 'ডিলিট';
+        el('nbHead').placeholder = en() ? 'Title' : 'শিরোনাম'; page.style.display = 'flex'; edit(null); draw();
+    }
+    el('nbClose').onclick = () => page.style.display = 'none';
+    el('nbNew').onclick = () => edit(null);
+    el('nbSave').onclick = () => {
+        const h = el('nbHead').value.trim(), b = el('nbBody').value; if (!h && !b.trim()) return;
+        cur = cur || Date.now(); save([{ id: cur, h, b }, ...load().filter(x => x.id !== cur)]); draw(); showToast(en() ? 'Saved' : 'সেভ হয়েছে', 'success');
+    };
+    el('nbDel').onclick = () => { if (cur) save(load().filter(x => x.id !== cur)); edit(null); draw(); };
+    const origDh = openDailyHisabModal;
+    openDailyHisabModal = function () {
+        origDh.apply(this, arguments);
+        const title = el('dhModalTitle');
+        if (title && !el('nbOpen')) {
+            const b = document.createElement('button'); b.id = 'nbOpen'; b.type = 'button';
+            b.style.cssText = 'display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:12px;background:#1D72E8;color:#fff;font-weight:700';
+            b.onclick = open_; (title.parentElement || title).after(b);
+        }
+        if (el('nbOpen')) el('nbOpen').textContent = en() ? '📓 Open Notebook' : '📓 নোটবুক খুলুন';
+    };
 })();
 </script>
 </body>

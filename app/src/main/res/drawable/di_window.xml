@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#1D87BE" /></item>
+    <item android:gravity="center" android:width="104dp" android:height="104dp" android:drawable="@drawable/di_splash_icon" />
+</layer-list>
