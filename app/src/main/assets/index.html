@@ -954,6 +954,9 @@
                 <div class="login-lock-timer" id="loginLockTimer">00:00</div>
             </div>
             <button class="btn-primary" onclick="handleLogin()" id="loginBtn">লগইন করুন</button>
+<button type="button" id="googleBtn" onclick="diGoogle()" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:12px;padding:13px;border:1.5px solid #dadce0;border-radius:14px;background:#fff;color:#1f1f1f;font-weight:600;font-size:15px">
+<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.8-6.8C35.7 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.500-4.200 6.900-10.400 6.900-17.700z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.500 0 0 1 9.700 24c0-1.600.300-3.200.800-4.600l-7.900-6.200A24 24 0 0 0 0 24c0 3.900.900 7.500 2.600 10.800z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-5 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-7.900 6.2C6.5 42.6 14.6 48 24 48z"/></svg>
+<span>Continue with Google</span></button>
             <div class="auth-links">
                 <a onclick="showAuthForm('register')" id="registerLink">নতুন অ্যাকাউন্ট খুলুন</a>
                 <a onclick="showAuthForm('forgot')" id="forgotLink">পাসওয়ার্ড ভুলে গেছেন?</a>
@@ -10550,7 +10553,7 @@ function diInterstitial(show) {
     setTimeout(() => {
         try {
             if (window.UnityAdsBridge && window.UnityAdsBridge.interstitial)
-                window.UnityAdsBridge.interstitial(String((appSettings && appSettings.interstitialAdUnitId) || ''), show !== false);
+                window.UnityAdsBridge.interstitial('', show !== false);
         } catch (e) {}
     }, show === false ? 0 : 1200);
 }
@@ -10578,6 +10581,39 @@ function diInterstitial(show) {
         }));
     };
     document.addEventListener('click', e => { if (e.target.id === 'nbClose') setTimeout(diNoteList, 50); });
+})();
+</script>
+<script>
+async function diGoogle() {
+    const en = appLanguage === 'en';
+    try {
+        if (!window.UnityAdsBridge || !window.UnityAdsBridge.googleSignIn) return;
+        const id = (await db.ref('settings/googleWebClientId').once('value')).val();
+        if (!id) return showToast(en ? 'Google sign-in is not set up yet' : 'Google সাইন-ইন এখনো সেটআপ হয়নি', 'warn');
+        window.UnityAdsBridge.googleSignIn(String(id).trim());
+    } catch (e) { showToast((en ? 'Google sign-in failed ' : 'Google সাইন-ইন হয়নি ') + '[' + (e.code || e.message) + ']', 'danger'); }
+}
+window.onGoogleError = code => showToast('Google [' + code + ']', 'danger');
+window.onGoogleToken = async token => {
+    try {
+        const user = (await firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(token))).user;
+        const uid = user.uid;
+        if ((await db.ref('users/' + uid + '/appId').once('value')).exists()) return;
+        const appId = 'DI' + String(crypto.getRandomValues(new Uint32Array(1))[0]).slice(-7);
+        const name = user.displayName || 'User';
+        await db.ref().update({
+            ['users/' + uid]: { uid, appId, name, phone: '', email: user.email || '', balance: 0, totalEarned: 0, totalWithdrawn: 0, totalDeposited: 0,
+                referralEarned: 0, referralCount: 0, referredBy: null, todayAds: 0, lastAdDate: '', checkInStreak: 0, lastCheckIn: '', lastCardDate: '',
+                spinCards: 0, completedTasks: {}, fiAdsDone: {}, banned: false, language: appLanguage, createdAt: Date.now() },
+            ['refCodeLookup/' + appId]: { uid },
+            ['leaderboard/' + uid]: { uid, name, photoUrl: '', totalEarned: 0, referralCount: 0, referralEarned: 0, banned: false }
+        });
+        location.reload();
+    } catch (e) { showToast('Google [' + (e.code || e.message) + ']', 'danger'); }
+};
+(function () {
+    const dh = openDailyHisabModal;
+    openDailyHisabModal = function () { const r = dh.apply(this, arguments); diInterstitial(); return r; };
 })();
 </script>
 </body>

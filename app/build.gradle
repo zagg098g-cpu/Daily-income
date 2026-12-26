@@ -28,7 +28,7 @@ android {
         // LevelPlay dashboard থেকে (অথবা Firebase settings/levelPlayAppKey ও settings/levelPlayAdUnitId)
         buildConfigField 'String', 'LEVELPLAY_APP_KEY', '"2ae8a5f85"'
         // Interstitial Ad Unit ID (LevelPlay) — অথবা Firebase settings/interstitialAdUnitId
-        buildConfigField 'String', 'LEVELPLAY_INTERSTITIAL_ID', '""'
+        buildConfigField 'String', 'LEVELPLAY_INTERSTITIAL_ID', '"eg6zaf638mhbirsn"'
         buildConfigField 'String', 'LEVELPLAY_AD_UNIT_ID', '"y25nqstcekui8y6a"'
     }
 
@@ -87,6 +87,7 @@ dependencies {
     // Upgraded Unity Ads SDK 4.12.0
     implementation 'com.unity3d.ads-mediation:mediation-sdk:9.8.0'
     implementation 'com.unity3d.ads-mediation:unityads-adapter:5.17.0'
+    implementation 'com.google.android.gms:play-services-auth:21.2.0'
     implementation 'com.google.android.gms:play-services-appset:16.1.0'
     implementation 'com.google.android.gms:play-services-ads-identifier:18.3.0'
     // Uncomment after adding app/google-services.json for background FCM push notifications:

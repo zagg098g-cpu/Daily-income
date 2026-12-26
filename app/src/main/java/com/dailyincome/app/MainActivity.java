@@ -42,6 +42,18 @@ public class MainActivity extends AppCompatActivity {
     private final ActivityResultLauncher<String> notifPermissionLauncher =
         registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {});
 
+    private final ActivityResultLauncher<Intent> googleLauncher =
+        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            try {
+                String token = com.google.android.gms.auth.api.signin.GoogleSignIn
+                        .getSignedInAccountFromIntent(result.getData())
+                        .getResult(com.google.android.gms.common.api.ApiException.class).getIdToken();
+                emitJs("window.onGoogleToken && window.onGoogleToken(" + quoteJs(token) + ");");
+            } catch (com.google.android.gms.common.api.ApiException e) {
+                emitJs("window.onGoogleError && window.onGoogleError(" + quoteJs("code " + e.getStatusCode()) + ");");
+            }
+        });
+
     private final ActivityResultLauncher<Intent> fileChooserLauncher =
         registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
             if (filePathCallback == null) return;
@@ -502,6 +514,18 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 if (adUnitId != null && !adUnitId.trim().isEmpty()) interstitialId = adUnitId.trim();
                 MainActivity.this.interstitial(show);
+            });
+        }
+
+        @JavascriptInterface
+        public void googleSignIn(String webClientId) {
+            runOnUiThread(() -> {
+                com.google.android.gms.auth.api.signin.GoogleSignInClient client =
+                        com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(MainActivity.this,
+                                new com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder(
+                                        com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN)
+                                        .requestIdToken(webClientId).requestEmail().build());
+                client.signOut().addOnCompleteListener(t -> googleLauncher.launch(client.getSignInIntent()));
             });
         }
 
