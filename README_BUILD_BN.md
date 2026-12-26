@@ -23,7 +23,7 @@
 - নতুন firebase/database.rules.json Publish করার আগে পুরোনো রুল কপি করে রাখুন এবং অ্যাডমিন প্যানেল টেস্ট করুন।
 
 ## InMobi মিডিয়েশন (২৭ ডিসেম্বর ২০২৬)
-- যোগ হয়েছে: com.unity3d.ads-mediation:inmobi-adapter:5.14.0 (SDK সহ)। LevelPlay 9.8.0 ও Unity Ads Adapter 5.17.0 অপরিবর্তিত।
+- যোগ হয়েছে: com.unity3d.ads-mediation:inmobi-adapter:5.14.0 এবং com.inmobi.monetization:inmobi-ads-kotlin:11.6.0। LevelPlay 9.8.0 ও Unity Ads Adapter 5.17.0 অপরিবর্তিত।
 - InMobi অ্যাকাউন্টে অ্যাপ ও Rewarded placement তৈরি করুন, তারপর LevelPlay Dashboard → Mediation → Setup → SDK Networks-এ InMobi-র Account ID, API Key ও Placement ID দিয়ে Active করুন।
 - InMobi ও LevelPlay-এর দেওয়া লাইনগুলো আপনার ডেভেলপার ওয়েবসাইটের app-ads.txt-এ যোগ করুন।
 - InMobiAdActivity অ্যাডাপ্টারের AAR থেকেই Manifest-এ যুক্ত হয়।

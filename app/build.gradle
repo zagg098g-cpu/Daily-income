@@ -87,8 +87,10 @@ dependencies {
     // Upgraded Unity Ads SDK 4.12.0
     implementation 'com.unity3d.ads-mediation:mediation-sdk:9.8.0'
     implementation 'com.unity3d.ads-mediation:unityads-adapter:5.17.0'
-    // InMobi SDK অ্যাডাপ্টারের ভেতরেই আছে (5.11.0 থেকে), আলাদা SDK যোগ করবেন না
+    // InMobi অ্যাডাপ্টার ও SDK (অ্যাডাপ্টার আপডেট করলে SDK ভার্সনও মিলিয়ে নিন)
     implementation 'com.unity3d.ads-mediation:inmobi-adapter:5.14.0'
+    // অ্যাডাপ্টার এই SDK নিজেই আনে; একই ভার্সন লেখা থাকায় Gradle একটি কপিই রাখবে
+    implementation 'com.inmobi.monetization:inmobi-ads-kotlin:11.6.0'
     implementation 'com.google.android.gms:play-services-auth:21.2.0'
     implementation 'com.google.android.gms:play-services-appset:16.1.0'
     implementation 'com.google.android.gms:play-services-ads-identifier:18.3.0'
