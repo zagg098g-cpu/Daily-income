@@ -38,3 +38,9 @@
 -keep class com.unity3d.mediation.** { *; }
 -keep class com.ironsource.** { *; }
 -dontwarn com.ironsource.**
+
+# InMobi (LevelPlay adapter)
+-keep class com.inmobi.** { *; }
+-dontwarn com.inmobi.**
+-dontwarn com.squareup.picasso.**
+-dontwarn com.squareup.okhttp.**

@@ -157,7 +157,8 @@ public class MainActivity extends AppCompatActivity {
                 public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                     if (assetLoaderReady && assetLoader != null && request != null && request.getUrl() != null) {
                         try {
-                            return assetLoader.shouldInterceptRequest(request.getUrl());
+                            WebResourceResponse local = assetLoader.shouldInterceptRequest(request.getUrl());
+                            if (local != null) return local;
                         } catch (Throwable ignored) {
                             return null;
                         }
@@ -197,7 +198,9 @@ public class MainActivity extends AppCompatActivity {
 
                 @Override
                 public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
-                    showFallbackError("WebView renderer restarted. Please reopen the app.");
+                    // নিজে থেকেই পেজ আবার চালু হবে, ব্যবহারকারী কোনো এরর দেখবেন না
+                    webView = null;
+                    recreate();
                     return true;
                 }
             });
@@ -247,6 +250,7 @@ public class MainActivity extends AppCompatActivity {
     private String levelPlayAdUnitId = BuildConfig.LEVELPLAY_AD_UNIT_ID;
     private boolean levelPlayReady = false;
     private boolean rewardGiven = false;
+    private int showSeq = 0;
     private com.unity3d.mediation.rewarded.LevelPlayRewardedAd rewardedAd;
 
     private com.unity3d.mediation.interstitial.LevelPlayInterstitialAd interstitialAd;
@@ -385,9 +389,11 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onAdClosed(com.unity3d.mediation.LevelPlayAdInfo info) {
                 // রিওয়ার্ড callback কখনো close-এর পরে আসে, তাই একটু অপেক্ষা
+                final int closedSeq = showSeq;
+                runOnUiThread(() -> loadRewardedAd(null));
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                    if (!rewardGiven) emitJs("window.onUnityAdSkipped && window.onUnityAdSkipped();");
-                    loadRewardedAd(null);
+                    // এর মধ্যে নতুন বিজ্ঞাপন শুরু হলে পুরোনো টাইমার কিছু করবে না
+                    if (closedSeq == showSeq && !rewardGiven) emitJs("window.onUnityAdSkipped && window.onUnityAdSkipped();");
                 }, 5000);
             }
 
@@ -422,6 +428,7 @@ public class MainActivity extends AppCompatActivity {
     private void showRewardedAdNow(String pid) {
         isRewardedLoaded = false;
         rewardGiven = false;
+        showSeq++;
         try {
             rewardedAd.showAd(this);
         } catch (Throwable t) {
