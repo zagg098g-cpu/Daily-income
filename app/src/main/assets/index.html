@@ -10616,5 +10616,10 @@ window.onGoogleToken = async token => {
     openDailyHisabModal = function () { const r = dh.apply(this, arguments); diInterstitial(); return r; };
 })();
 </script>
+<style>
+    #sidebar .sidebar-lang-box .sidebar-lang-btns button.sidebar-lang-btn{color:#0f172a!important;-webkit-text-fill-color:#0f172a!important;background:#eff6ff!important;border:1.5px solid #93c5fd!important;opacity:1!important}
+    #sidebar .sidebar-lang-box .sidebar-lang-btns button.sidebar-lang-btn.active{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#1D72E8!important;border-color:#1D72E8!important}
+</style>
+<script>window.onInterstitialFailed = e => showToast('Interstitial [' + e + ']', 'warn');</script>
 </body>
 </html>

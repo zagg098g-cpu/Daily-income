@@ -252,6 +252,8 @@ public class MainActivity extends AppCompatActivity {
     private com.unity3d.mediation.interstitial.LevelPlayInterstitialAd interstitialAd;
     private String interstitialId = BuildConfig.LEVELPLAY_INTERSTITIAL_ID;
     private long lastInterstitial = 0;
+    private long wantInterstitialUntil = 0;
+    private String interstitialError = "";
 
     private void interstitial(boolean show) {
         if (!levelPlayReady || interstitialId.isEmpty()) return;
@@ -259,9 +261,17 @@ public class MainActivity extends AppCompatActivity {
             if (interstitialAd == null) {
                 interstitialAd = new com.unity3d.mediation.interstitial.LevelPlayInterstitialAd(interstitialId);
                 interstitialAd.setListener(new com.unity3d.mediation.interstitial.LevelPlayInterstitialAdListener() {
-                    @Override public void onAdLoaded(com.unity3d.mediation.LevelPlayAdInfo info) {}
+                    @Override public void onAdLoaded(com.unity3d.mediation.LevelPlayAdInfo info) {
+                        runOnUiThread(() -> {
+                            interstitialError = "";
+                            // চাওয়ার ৮ সেকেন্ডের মধ্যে লোড হলে দেখানো হবে
+                            if (System.currentTimeMillis() < wantInterstitialUntil) interstitial(true);
+                        });
+                    }
                     @Override public void onAdLoadFailed(com.unity3d.mediation.LevelPlayAdError error) {
                         android.util.Log.w("Interstitial", error.getErrorMessage());
+                        interstitialError = error.getErrorCode() + " - " + error.getErrorMessage();
+                        runOnUiThread(() -> reportInterstitial());
                     }
                     @Override public void onAdDisplayed(com.unity3d.mediation.LevelPlayAdInfo info) {}
                     @Override public void onAdDisplayFailed(com.unity3d.mediation.LevelPlayAdError error, com.unity3d.mediation.LevelPlayAdInfo info) {
@@ -275,13 +285,22 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
             if (!interstitialAd.isAdReady()) {
+                if (show) wantInterstitialUntil = System.currentTimeMillis() + 8000;
                 interstitialAd.loadAd();
             } else if (show && System.currentTimeMillis() - lastInterstitial > 30000) {
                 lastInterstitial = System.currentTimeMillis();
+                wantInterstitialUntil = 0;
                 interstitialAd.showAd(this);
             }
         } catch (Throwable t) {
             android.util.Log.w("Interstitial", String.valueOf(t.getMessage()));
+        }
+    }
+
+    private void reportInterstitial() {
+        if (System.currentTimeMillis() < wantInterstitialUntil && !interstitialError.isEmpty()) {
+            wantInterstitialUntil = 0;
+            emitJs("window.onInterstitialFailed && window.onInterstitialFailed(" + quoteJs(interstitialError) + ");");
         }
     }
 
