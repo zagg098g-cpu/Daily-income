@@ -1,0 +1,38 @@
+{
+  "p1": {
+    "name": "Basic",
+    "price": 150,
+    "reward": 0,
+    "enabled": true
+  },
+  "p2": {
+    "name": "Pro",
+    "price": 300,
+    "reward": 0,
+    "enabled": true
+  },
+  "p3": {
+    "name": "Premium",
+    "price": 500,
+    "reward": 0,
+    "enabled": true
+  },
+  "p4": {
+    "name": "Gold",
+    "price": 800,
+    "reward": 0,
+    "enabled": true
+  },
+  "p5": {
+    "name": "Mini",
+    "price": 100,
+    "reward": 0,
+    "enabled": true
+  },
+  "p6": {
+    "name": "Plus",
+    "price": 200,
+    "reward": 0,
+    "enabled": true
+  }
+}

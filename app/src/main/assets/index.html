@@ -10623,5 +10623,89 @@ window.onGoogleToken = async token => {
     #sidebar .sidebar-lang-box .sidebar-lang-btns button.sidebar-lang-btn.active{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#1D72E8!important;border-color:#1D72E8!important}
 </style>
 <script>window.onInterstitialFailed = e => console.warn('Interstitial', e);</script>
+<style>
+#tab-home{display:none;flex-direction:column;gap:12px}#tab-home.active{display:flex}#tab-home>*{order:20;margin-top:0;margin-bottom:0}
+#tab-home>#bannerNotif{order:0}#tab-home>.x-bal{order:1;background:linear-gradient(135deg,#0646c9,#1e7bff)!important;color:#fff;border-radius:26px;position:relative;overflow:hidden}
+.x-bal:after{content:"👛";position:absolute;right:14px;top:28%;font-size:72px;pointer-events:none}
+#tab-home>.x-grid0{order:2}#tab-home>.x-grid2{order:3}#tab-home>.x-ads{order:4}#tab-home>.x-more{order:5}#tab-home>.x-watch{order:6}#homeShopMall,#tab-home>.home-shop-banner{display:none!important}
+.x-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.x-g5{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.x-t,.x-grid0 .qa{background:#fff;border:0;border-radius:18px;padding:10px 2px;box-shadow:0 4px 14px #1e5bd622;color:#14204a;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.x-t b{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:22px}
+.x-ban{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:20px;padding:16px;background:linear-gradient(120deg,#35c43c,#06703c);color:#fff;text-align:left}.x-ban i{font-size:38px;font-style:normal}.x-ban span{flex:1}
+.x-hero{border-radius:22px;padding:22px 16px;background:linear-gradient(135deg,#0646c9,#1e7bff);color:#fff;text-align:center}.x-hero h2{font-size:30px;margin:0}
+.x-stat{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;color:#14204a;border-radius:18px;padding:12px 2px;text-align:center;font-size:10px;margin:10px 0}.x-stat b{display:block;font-size:15px}
+.x-car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px;scrollbar-width:none}
+.x-p{flex:0 0 62%;scroll-snap-align:center;border-radius:20px;background:#fff;color:#14204a;text-align:center;padding:12px;border:2px solid var(--c);box-shadow:0 6px 18px #0002}
+.x-p h3{margin:0;color:var(--c)}.x-p i{font-size:54px;font-style:normal;display:block}.x-p .pr,.x-btn{display:block;width:100%;border:0;border-radius:99px;background:var(--c,#1463ff);color:#fff;padding:9px;font-weight:800;margin-top:8px}.x-p p{margin:6px 0;font-size:12px;text-align:left}
+#xPR{position:fixed;inset:0;z-index:9000;background:#eef4ff;color:#14204a;overflow:auto;padding:16px;display:none}
+</style>
+<script>
+(function(){
+const q=id=>document.getElementById(id),bn=()=>typeof appLanguage==='undefined'||appLanguage!=='en',say=(m,k)=>showToast(m,k||'warn'),LIMIT=30;
+const DEF=[['Basic',7,150,'#1463ff'],['Pro',14,300,'#0b9f4a'],['Premium',21,500,'#7b2ff7'],['Gold',28,800,'#d97706'],['Mini',5,100,'#e11d63'],['Plus',10,200,'#0891b2']];
+let cfg={},mine={},busy=false;
+const pk=i=>{const d=DEF[i],c=cfg['p'+(i+1)]||{};return{id:'p'+(i+1),name:String(c.name||d[0]).replace(/[<>&"]/g,''),days:d[1],price:c.price>0?+c.price:d[2],reward:+c.reward||0,on:c.enabled!==false,c:d[3]}};
+const tile=(e,c,t,f)=>`<button type="button" class="x-t" onclick="${f}"><b style="background:${c}22">${e}</b>${t}</button>`;
+function home(){
+ const h=q('tab-home'),up=id=>{let e=q(id);while(e&&e.parentElement!==h)e=e.parentElement;return e};
+ const bal=up('balance'),qa=up('qaCheckin'),w=up('watchAdBtn');if(bal)bal.classList.add('x-bal');if(qa)qa.classList.add('x-grid0');if(w)w.classList.add('x-watch');
+ const add=(cls,html)=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;h.appendChild(d)};
+ add('x-grid2 x-g',tile('🛍️','#0b9f4a','Shopping Mall','loadQuickShoppingMall()')+tile('🔒','#1463ff','Security Privacy','openSecurityPrivacyModal()')+tile('🎧','#7b2ff7','Support Message','openSupportInbox()')+tile('📒','#0891b2','Daily Notebook','openNotebookPage()'));
+ add('x-ads','<button type="button" class="x-ban" onclick="watchAd()"><i>🎁</i><span><b>Earn More with Ads</b><br>Watch ads and get rewards</span>❯</button>');
+ add('x-more','<div class="sec-title">📊 More Features</div><div class="x-g x-g5">'+tile('📈','#0b9f4a','Income &amp; Expense','openDailyHisabModal()')+tile('💰','#d97706','Loan','openLoanModal()')+tile('🎁','#e11d63','Gift Code','openGiftCodeModal()')+tile('☁️','#1463ff','Screen Upload','openScreenUploadModal()')+tile('🕘','#7b2ff7','Refer History','openReferHistory()')+'</div>');
+}
+function team(){
+ const d=document.createElement('div');d.id='xTeam';
+ d.innerHTML='<div class="x-hero"><div style="font-size:40px">👥👑📈</div><h2>Team</h2>Grow Your Team<br>Earn More Together!</div><div class="x-stat" id="xStat"></div><div class="x-car" id="xCar"></div><div class="x-stat"><div>📈<br>Increase Your Income</div><div>👥<br>Get More Team Members</div><div>🎁<br>Earn Extra Bonus</div><div>🛡️<br>Priority Support</div></div><button type="button" class="x-btn" onclick="shareTG()">📣 Team Growth Tips — Invite Now</button>';
+ q('tab-team').prepend(d);
+ let hold=0;const car=q('xCar');car.addEventListener('touchstart',()=>hold=Date.now(),{passive:true});
+ setInterval(()=>{if(!q('tab-team').classList.contains('active')||Date.now()-hold<8000||!car.firstChild)return;const end=car.scrollLeft+car.clientWidth>=car.scrollWidth-5;car.scrollTo({left:end?0:car.scrollLeft+car.firstChild.offsetWidth+10,behavior:'smooth'})},4000);
+}
+const active=id=>mine[id]&&mine[id].expiresAt>Date.now();
+function draw(){
+ const u=(typeof currentUser!=='undefined'&&currentUser)||{};
+ q('xStat').innerHTML=[['👥',u.referralCount||0,'Team Members'],['💰','৳'+(+u.referralEarned||0).toFixed(2),'Total Income'],['🎁','৳'+((typeof appSettings!=='undefined'&&+appSettings.referralBonus)||0),'Bonus/Refer'],['🏆',getTier(+u.referralCount||0).name,'Team Rank']].map(a=>`<div>${a[0]}<b>${a[1]}</b>${a[2]}</div>`).join('');
+ const car=q('xCar'),x=car.scrollLeft;
+ car.innerHTML=DEF.map((_,i)=>pk(i)).filter(p=>p.on).map(p=>`<div class="x-p" style="--c:${p.c}"><h3>${p.name} Package</h3><i>🎁</i><span class="pr">৳${p.price}</span><p>✅ ${bn()?'মেয়াদ':'Duration'}: ${p.days} ${bn()?'দিন':'days'}<br>✅ ${bn()?'দৈনিক বিজ্ঞাপন':'Daily ads'}: ${LIMIT}<br>✅ ${bn()?'প্রতি বিজ্ঞাপন':'Per ad'}: ৳${p.reward}</p><button class="x-btn" onclick="xBuy('${p.id}')">🛒 ${active(p.id)?(bn()?'চালু আছে':'Active'):'Buy Now'}</button></div>`).join('');
+ car.scrollLeft=x;
+ if(q('xPR').style.display==='block')rewards();
+}
+function rewards(){
+ const list=DEF.map((_,i)=>pk(i)).filter(p=>active(p.id));
+ q('xPR').innerHTML=`<button class="x-btn" onclick="document.getElementById('xPR').style.display='none'">← ${bn()?'ফিরে যান':'Back'}</button><h2>Package Reward</h2>`+(list.length?list.map(p=>{const m=mine[p.id],n=m.date===getBDDate()?m.count||0:0;return `<div class="x-p" style="--c:${p.c};margin-bottom:12px"><h3>${p.name} Package</h3><p>${bn()?'আজ':'Today'}: ${n}/${LIMIT} • ৳${p.reward} • ${Math.ceil((m.expiresAt-Date.now())/864e5)} ${bn()?'দিন বাকি':'days left'}</p><button class="x-btn" ${n>=LIMIT||busy?'disabled':''} onclick="xAd('${p.id}')">▶ ${bn()?'বিজ্ঞাপন দেখুন':'Watch Ad'}</button></div>`}).join(''):`<p>${bn()?'কোনো চালু প্যাকেজ নেই। টিম পেজ থেকে কিনুন।':'No active package.'}</p>`);
+}
+window.xBuy=async id=>{
+ const uid=getActiveUid(),p=pk(+id.slice(1)-1);if(!uid||busy)return;
+ if(!(p.reward>0))return say(bn()?'এই প্যাকেজ এখনো চালু করা হয়নি':'Package not open yet');
+ if(active(id))return say(bn()?'এই প্যাকেজ আগে থেকেই চালু':'Already active');
+ if(!confirm(`${p.name}: ৳${p.price}?`))return;busy=true;
+ try{let low=false;const r=await diSafeCredit(uid,u=>{const b=+u.balance||0,old=(u.packages||{})[id];if(old&&old.expiresAt>Date.now())return;if(b<p.price){low=true;return}u.balance=+(b-p.price).toFixed(4);u.packages=Object.assign({},u.packages,{[id]:{boughtAt:Date.now(),expiresAt:Date.now()+p.days*864e5,price:p.price,count:(old&&old.date===getBDDate()&&old.count)||0,date:getBDDate()}});return u});
+  if(r.committed){say(bn()?'প্যাকেজ কেনা হয়েছে':'Package bought','success');db.ref('transactions/'+uid).push({type:'package',amount:-p.price,note:p.name+' Package',timestamp:Date.now()}).catch(()=>{})}else if(low)say(bn()?'ওয়ালেটে পর্যাপ্ত টাকা নেই':'Not enough balance')}
+ catch(e){say(e.code||e.message,'error')}finally{busy=false;draw()}
+};
+window.xAd=id=>{
+ const uid=getActiveUid(),p=pk(+id.slice(1)-1);if(!uid||busy||!active(id)||!(p.reward>0))return;
+ if(!window.hasUnityAdsBridge())return say(bn()?'বিজ্ঞাপন শুধু APK-তে চলবে':'Ads work only in the APK');
+ const end=m=>{busy=false;if(m)say(m);rewards()};busy=true;
+ const ok=window.showUnityRewardedAd((window.__unityAdsConfig||{}).placementId,{
+  onComplete:async()=>{try{const r=await diSafeCredit(uid,u=>{const m=(u.packages||{})[id];if(!m||m.expiresAt<=Date.now())return;const n=m.date===getBDDate()?m.count||0:0;if(n>=LIMIT)return;u.packages=Object.assign({},u.packages,{[id]:Object.assign({},m,{count:n+1,date:getBDDate()})});u.balance=+((+u.balance||0)+p.reward).toFixed(4);u.totalEarned=+((+u.totalEarned||0)+p.reward).toFixed(4);return u});
+    if(r.committed){say('+৳'+p.reward,'success');db.ref('transactions/'+uid).push({type:'ad',amount:p.reward,note:p.name+' Package',timestamp:Date.now()}).catch(()=>{})}}catch(e){say(e.code||e.message,'error')}end()},
+  onSkip:()=>end(bn()?'সম্পূর্ণ বিজ্ঞাপন দেখুন':'Watch the full ad'),onError:()=>end(bn()?'বিজ্ঞাপন প্রস্তুত নয়, আবার চেষ্টা করুন':'Ad not ready')});
+ if(!ok)end(bn()?'বিজ্ঞাপন প্রস্তুত হচ্ছে':'Ad is loading');else rewards();
+};
+function start(){
+ home();team();
+ const o=document.createElement('div');o.id='xPR';document.body.appendChild(o);
+ const a=q('sidebarCustomItemsAnchor'),b=document.createElement('button');b.type='button';b.className='x-btn';b.textContent='🎁 Package Reward';b.onclick=()=>{closeSidebar();o.style.display='block';rewards()};a.parentElement.insertBefore(b,a);
+ let bound=null;
+ setInterval(()=>{const uid=db&&getActiveUid();if(!uid||uid===bound)return;bound=uid;mine={};
+  db.ref('settings/teamPackages').on('value',s=>{cfg=s.val()||{};draw()});
+  db.ref('users/'+uid+'/packages').on('value',s=>{if(uid===bound){mine=s.val()||{};draw()}});
+  db.ref('users/'+uid+'/referralCount').on('value',()=>setTimeout(draw,300))},1500);
+ draw();
+}
+start();
+})();
+</script>
 </body>
 </html>
